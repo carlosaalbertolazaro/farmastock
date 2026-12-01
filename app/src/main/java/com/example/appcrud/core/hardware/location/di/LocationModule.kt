@@ -1,28 +1,30 @@
 package com.example.appcrud.core.hardware.location.di
 
-/**
- * Hilt todavía no está habilitado en Gradle. Al integrarlo, sustituir este marcador por:
- *
- * @Module
- * @InstallIn(SingletonComponent::class)
- * abstract class LocationModule {
- *     @Binds
- *     @Singleton
- *     abstract fun bindLocationRepository(impl: LocationRepositoryImpl): LocationRepository
- *
- *     companion object {
- *         @Provides
- *         @Singleton
- *         fun provideFusedClient(@ApplicationContext context: Context) =
- *             LocationServices.getFusedLocationProviderClient(context)
- *
- *         @Provides
- *         @Singleton
- *         fun provideDataSource(
- *             @ApplicationContext context: Context,
- *             client: FusedLocationProviderClient,
- *         ) = LocationDataSource(context, client)
- *     }
- * }
- */
-object LocationModule
+import android.content.Context
+import com.example.appcrud.core.hardware.location.data.LocationRepositoryImpl
+import com.example.appcrud.core.hardware.location.domain.repository.LocationRepository
+import com.google.android.gms.location.FusedLocationProviderClient
+import com.google.android.gms.location.LocationServices
+import dagger.Binds
+import dagger.Module
+import dagger.Provides
+import dagger.hilt.InstallIn
+import dagger.hilt.android.qualifiers.ApplicationContext
+import dagger.hilt.components.SingletonComponent
+import javax.inject.Singleton
+
+@Module
+@InstallIn(SingletonComponent::class)
+abstract class LocationModule {
+    @Binds
+    @Singleton
+    abstract fun bindLocationRepository(impl: LocationRepositoryImpl): LocationRepository
+
+    companion object {
+        @Provides
+        @Singleton
+        fun provideFusedLocationClient(
+            @ApplicationContext context: Context,
+        ): FusedLocationProviderClient = LocationServices.getFusedLocationProviderClient(context)
+    }
+}

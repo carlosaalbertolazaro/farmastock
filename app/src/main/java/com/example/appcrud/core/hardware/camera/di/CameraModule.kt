@@ -1,21 +1,17 @@
 package com.example.appcrud.core.hardware.camera.di
 
-/**
- * Hilt todavía no está habilitado en Gradle. Al integrarlo, sustituir este marcador por:
- *
- * @Module
- * @InstallIn(SingletonComponent::class)
- * abstract class CameraModule {
- *     @Binds
- *     @Singleton
- *     abstract fun bindCameraRepository(impl: CameraRepositoryImpl): CameraRepository
- *
- *     companion object {
- *         @Provides
- *         @Singleton
- *         fun provideDataSource(@ApplicationContext context: Context) =
- *             CameraFileDataSource(context)
- *     }
- * }
- */
-object CameraModule
+import com.example.appcrud.core.hardware.camera.data.CameraRepositoryImpl
+import com.example.appcrud.core.hardware.camera.domain.repository.CameraRepository
+import dagger.Binds
+import dagger.Module
+import dagger.hilt.InstallIn
+import dagger.hilt.components.SingletonComponent
+import javax.inject.Singleton
+
+@Module
+@InstallIn(SingletonComponent::class)
+abstract class CameraModule {
+    @Binds
+    @Singleton
+    abstract fun bindCameraRepository(impl: CameraRepositoryImpl): CameraRepository
+}

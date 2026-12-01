@@ -1,21 +1,17 @@
 package com.example.appcrud.core.hardware.audio.di
 
-/**
- * Hilt todavía no está habilitado en Gradle. Al integrarlo, sustituir este marcador por:
- *
- * @Module
- * @InstallIn(SingletonComponent::class)
- * abstract class AudioModule {
- *     @Binds
- *     @Singleton
- *     abstract fun bindAudioRepository(impl: AudioRepositoryImpl): AudioRepository
- *
- *     companion object {
- *         @Provides
- *         @Singleton
- *         fun provideDataSource(@ApplicationContext context: Context) =
- *             AudioRecorderDataSource(context)
- *     }
- * }
- */
-object AudioModule
+import com.example.appcrud.core.hardware.audio.data.AudioRepositoryImpl
+import com.example.appcrud.core.hardware.audio.domain.repository.AudioRepository
+import dagger.Binds
+import dagger.Module
+import dagger.hilt.InstallIn
+import dagger.hilt.components.SingletonComponent
+import javax.inject.Singleton
+
+@Module
+@InstallIn(SingletonComponent::class)
+abstract class AudioModule {
+    @Binds
+    @Singleton
+    abstract fun bindAudioRepository(impl: AudioRepositoryImpl): AudioRepository
+}

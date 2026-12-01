@@ -9,5 +9,7 @@ interface AudioRepository {
 
     fun cancelRecording(): Result<Unit>
 
+    fun deleteRecording(filePath: String): Result<Boolean>
+
     fun release()
 }

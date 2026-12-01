@@ -1,0 +1,138 @@
+package com.example.appcrud.features.fefo
+
+import com.example.appcrud.MainDispatcherRule
+import com.example.appcrud.features.auth.domain.model.AuthSession
+import com.example.appcrud.features.auth.domain.model.UserRole
+import com.example.appcrud.features.auth.domain.repository.AuthRepository
+import com.example.appcrud.features.auth.domain.usecase.GetStoredSessionUseCase
+import com.example.appcrud.features.auth.domain.usecase.LogoutUseCase
+import com.example.appcrud.features.fefo.domain.model.Batch
+import com.example.appcrud.features.fefo.domain.model.FefoStatus
+import com.example.appcrud.features.fefo.domain.repository.FefoRepository
+import com.example.appcrud.features.fefo.domain.usecase.ConfirmPreventiveWithdrawalUseCase
+import com.example.appcrud.features.fefo.domain.usecase.ObserveBatchesUseCase
+import com.example.appcrud.features.fefo.domain.usecase.RefreshInventoryUseCase
+import com.example.appcrud.features.fefo.presentation.viewmodel.FefoDashboardViewModel
+import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.flowOf
+import kotlinx.coroutines.test.runTest
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
+import org.junit.Assert.assertNull
+import org.junit.Assert.assertTrue
+import org.junit.Rule
+import org.junit.Test
+import java.io.IOException
+import java.time.LocalDate
+
+class FefoDashboardViewModelTest {
+    @get:Rule
+    val dispatcherRule = MainDispatcherRule()
+
+    @Test
+    fun `muestra cache y semaforo cuando la sincronizacion falla`() = runTest {
+        val today = LocalDate.now()
+        val repository = FakeFefoRepository(
+            batches = listOf(
+                batch("amber", today.plusDays(10).toString()),
+                batch("red", today.minusDays(1).toString()),
+            ),
+            refreshResult = Result.failure(IOException("Sin conexión")),
+        )
+
+        val viewModel = createViewModel(repository)
+
+        assertEquals(2, viewModel.uiState.value.batches.size)
+        assertEquals(1, viewModel.uiState.value.expiringSoonCount)
+        assertEquals(1, viewModel.uiState.value.expiredCount)
+        assertEquals(FefoStatus.AMBER, viewModel.uiState.value.batches[0].status)
+        assertEquals(FefoStatus.RED, viewModel.uiState.value.batches[1].status)
+        assertTrue(viewModel.uiState.value.isOffline)
+        assertFalse(viewModel.uiState.value.isLoading)
+        assertNull(viewModel.uiState.value.errorMessage)
+    }
+
+    @Test
+    fun `sin cache un fallo muestra error y permite reintentar`() = runTest {
+        val repository = FakeFefoRepository(
+            refreshResult = Result.failure(IOException("API no disponible")),
+        )
+        val viewModel = createViewModel(repository)
+
+        assertTrue(viewModel.uiState.value.batches.isEmpty())
+        assertEquals("API no disponible", viewModel.uiState.value.errorMessage)
+
+        repository.refreshResult = Result.success(Unit)
+        viewModel.loadInventory()
+
+        assertFalse(viewModel.uiState.value.isOffline)
+        assertNull(viewModel.uiState.value.errorMessage)
+        assertEquals(2, repository.refreshCalls)
+    }
+
+    @Test
+    fun `rol administrador habilita el destino de revision`() = runTest {
+        val viewModel = createViewModel(FakeFefoRepository(), role = UserRole.ADMIN)
+
+        assertTrue(viewModel.uiState.value.isAdmin)
+        assertEquals("Gerente · Alertas globales", viewModel.uiState.value.userRoleLabel)
+    }
+
+    private fun createViewModel(
+        repository: FakeFefoRepository,
+        role: UserRole = UserRole.OPERADOR,
+    ): FefoDashboardViewModel {
+        val authRepository = FakeAuthRepository(role)
+        return FefoDashboardViewModel(
+            observeBatches = ObserveBatchesUseCase(repository),
+            refreshInventory = RefreshInventoryUseCase(repository),
+            confirmWithdrawal = ConfirmPreventiveWithdrawalUseCase(repository),
+            logoutUseCase = LogoutUseCase(authRepository),
+            getStoredSession = GetStoredSessionUseCase(authRepository),
+        )
+    }
+
+    private fun batch(id: String, expirationDate: String): Batch = Batch(
+        id = id,
+        productName = "Medicamento $id",
+        batchCode = "LOT-$id",
+        expirationDate = expirationDate,
+        quantity = 10,
+        branchName = "Sucursal Centro",
+    )
+
+    private class FakeFefoRepository(
+        batches: List<Batch> = emptyList(),
+        var refreshResult: Result<Unit> = Result.success(Unit),
+    ) : FefoRepository {
+        private val batchesFlow = MutableStateFlow(batches)
+        var refreshCalls = 0
+
+        override fun observeBatches(): Flow<List<Batch>> = batchesFlow
+
+        override suspend fun refreshInventory(): Result<Unit> {
+            refreshCalls++
+            return refreshResult
+        }
+
+        override suspend fun receiveBatch(batch: Batch): Result<Batch> = Result.success(batch)
+
+        override suspend fun confirmPreventiveWithdrawal(batchId: String): Result<Unit> =
+            Result.success(Unit)
+    }
+
+    private class FakeAuthRepository(role: UserRole) : AuthRepository {
+        private val session = AuthSession("token", "test@farmastock.mx", role)
+
+        override suspend fun login(email: String, password: String): Result<AuthSession> =
+            Result.success(session)
+
+        override suspend fun register(email: String, password: String): Result<AuthSession> =
+            Result.success(session)
+
+        override fun getStoredSession(): AuthSession = session
+        override fun observeSession(): Flow<AuthSession?> = flowOf(session)
+        override fun logout() = Unit
+    }
+}

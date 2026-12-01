@@ -4,6 +4,7 @@ import android.content.Context
 import android.media.MediaRecorder
 import android.os.Build
 import com.example.appcrud.core.hardware.audio.domain.model.AudioRecording
+import dagger.hilt.android.qualifiers.ApplicationContext
 import java.io.File
 import java.io.IOException
 import javax.inject.Inject
@@ -13,7 +14,7 @@ class AudioRecorderDataSource internal constructor(
     private val recorderFactory: MediaRecorderFactory,
 ) {
     @Inject
-    constructor(context: Context) : this(context, DefaultMediaRecorderFactory)
+    constructor(@ApplicationContext context: Context) : this(context, DefaultMediaRecorderFactory)
 
     private val appContext = context.applicationContext
     private var mediaRecorder: MediaRecorder? = null
@@ -107,6 +108,15 @@ class AudioRecorderDataSource internal constructor(
             mediaRecorder = null
             currentFile = null
         }
+    }
+
+    fun deleteRecording(filePath: String): Result<Boolean> = runCatching {
+        val audioDirectory = File(appContext.cacheDir, "audio").canonicalFile
+        val audioFile = File(filePath).canonicalFile
+        require(audioFile.parentFile == audioDirectory && audioFile.extension.equals("m4a", true)) {
+            "Solo se pueden eliminar audios temporales de FarmaStock"
+        }
+        audioFile.exists() && audioFile.isFile && audioFile.delete()
     }
 
     private fun createRecordingFile(): File {

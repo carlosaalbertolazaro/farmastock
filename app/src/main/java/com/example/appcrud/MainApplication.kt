@@ -1,10 +1,7 @@
 package com.example.appcrud
 
 import android.app.Application
-import com.example.appcrud.di.AppContainer
+import dagger.hilt.android.HiltAndroidApp
 
-class MainApplication : Application() {
-    val appContainer: AppContainer by lazy {
-        AppContainer.getInstance(this)
-    }
-}
+@HiltAndroidApp
+class MainApplication : Application()

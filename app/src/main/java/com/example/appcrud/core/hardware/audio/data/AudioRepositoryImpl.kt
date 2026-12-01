@@ -21,5 +21,8 @@ class AudioRepositoryImpl @Inject constructor(
         dataSource.release()
     }
 
+    override fun deleteRecording(filePath: String): Result<Boolean> =
+        dataSource.deleteRecording(filePath)
+
     override fun release() = dataSource.release()
 }

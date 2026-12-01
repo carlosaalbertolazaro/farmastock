@@ -14,6 +14,7 @@ import com.google.android.gms.location.LocationRequest
 import com.google.android.gms.location.LocationResult
 import com.google.android.gms.location.Priority
 import com.google.android.gms.tasks.CancellationTokenSource
+import dagger.hilt.android.qualifiers.ApplicationContext
 import kotlinx.coroutines.channels.awaitClose
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.callbackFlow
@@ -22,7 +23,7 @@ import javax.inject.Inject
 import kotlin.coroutines.resume
 
 class LocationDataSource @Inject constructor(
-    context: Context,
+    @ApplicationContext context: Context,
     private val fusedLocationClient: FusedLocationProviderClient,
 ) {
     private val appContext = context.applicationContext

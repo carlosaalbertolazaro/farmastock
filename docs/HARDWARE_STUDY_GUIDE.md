@@ -1,5 +1,7 @@
 # Guía de estudio: núcleo de hardware
 
+> **Nota de versión:** esta guía documenta la entrega histórica de `feat/hardware-core` y su conteo de pruebas de ese momento. En `feat/farmastock-mvp` Hilt ya está activo, los módulos son reales y se añadieron casos de uso para cancelar y eliminar audios temporales. Consulta el README actual para la arquitectura FarmaStock y la verificación más reciente.
+
 ## 1. Qué se implementó
 
 Se creó la base de cámara, ubicación y grabación de audio dentro de `core/hardware`, sin modificar pantallas, ViewModels, navegación, DTOs ni el CRUD existente.

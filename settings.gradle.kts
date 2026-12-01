@@ -22,5 +22,5 @@ dependencyResolutionManagement {
     }
 }
 
-rootProject.name = "IT-INVENTORY"
+rootProject.name = "FarmaStock"
 include(":app")

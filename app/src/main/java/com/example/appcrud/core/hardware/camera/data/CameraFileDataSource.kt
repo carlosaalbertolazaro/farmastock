@@ -3,12 +3,13 @@ package com.example.appcrud.core.hardware.camera.data
 import android.content.Context
 import androidx.core.content.FileProvider
 import com.example.appcrud.core.hardware.camera.domain.model.CapturedPhoto
+import dagger.hilt.android.qualifiers.ApplicationContext
 import java.io.File
 import java.io.IOException
 import javax.inject.Inject
 
 class CameraFileDataSource @Inject constructor(
-    context: Context,
+    @ApplicationContext context: Context,
 ) {
     private val appContext = context.applicationContext
 

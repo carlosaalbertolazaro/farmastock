@@ -18,3 +18,6 @@ local.properties
 *.aab
 *.jks
 *.keystore
+/mock-api/node_modules/
+/mock-api/data/db.json
+/mock-api/data/*.tmp
