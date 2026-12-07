@@ -6,7 +6,7 @@ Aplicación Android operativa para farmacias, clínicas y almacenes de insumos p
 
 - Login y registro con sesión persistente (`token + rol`).
 - Roles `admin` y `operador`, con destinos y acciones diferenciadas.
-- Dashboard FEFO con semáforo verde/ámbar/rojo, contadores de riesgo, retiro preventivo, foto si sigue disponible, detalles y filtros (`Todos`, `Por vencer`, `Caducados`, `Vigentes`); **operador** puede editar.
+- Dashboard FEFO con semáforo verde/ámbar/rojo, contadores de riesgo, retiro preventivo, foto compartida si está disponible, detalles y filtros (`Todos`, `Por vencer`, `Caducados`, `Vigentes`); **operador** puede editar.
 - Recepción de lotes con fotografía mediante `FileProvider` y coordenadas `FusedLocationProviderClient`.
 - Reporte de mermas con `MediaRecorder`, fotografía y revisión administrativa.
 - Caché y outbox Room para conservar cambios cuando la API no está disponible.

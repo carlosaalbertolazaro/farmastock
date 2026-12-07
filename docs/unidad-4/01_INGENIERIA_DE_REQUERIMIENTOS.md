@@ -243,7 +243,7 @@ Prioridad MoSCoW: **Must** = indispensable para el MVP; **Should** = valioso per
 - [ ] Si se deniega permanentemente, se ofrece abrir Ajustes.
 - [ ] Se usa `ActivityResultContracts.TakePicture`, no una vista previa.
 - [ ] Cancelar la captura elimina el archivo temporal.
-- [ ] La app no afirma que la foto se sube al servidor: guarda una URI local.
+- [ ] La foto del lote se recomprime y envía como `data:image/jpeg;base64`; la evidencia de merma sigue local.
 
 **Trazabilidad:** `CameraFileDataSource`, `CameraRepositoryImpl`, `PermissionSettingsDialog`.
 
@@ -468,7 +468,7 @@ HU-16 (canales directos) y HU-19 (estados de UI). Ambos están implementados.
 | RN-11 | Los lotes y mermas usan UUID estable para reintentos idempotentes. |
 | RN-12 | `syncStatus` (PENDING/SYNCED) no es lo mismo que `reviewStatus` (PENDING/APPROVED/REJECTED). |
 | RN-13 | La app no hace OCR ni decide validez sanitaria. |
-| RN-14 | Las evidencias del MVP son rutas locales, no binarios subidos. |
+| RN-14 | Foto de lote se recomprime y comparte como base64 `data:image`; audio y evidencia de merma permanecen locales. Object storage persistente queda pendiente. |
 | RN-15 | El token y el rol se guardan detrás de `SessionStore`. |
 
 ---

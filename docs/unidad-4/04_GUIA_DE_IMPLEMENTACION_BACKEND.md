@@ -297,7 +297,7 @@ cd mock-api
 npm test
 ```
 
-Cobertura actual: 10 pruebas de integración.
+Cobertura actual: 11 pruebas de integración.
 
 | Prueba | Qué valida |
 | --- | --- |

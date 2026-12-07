@@ -14,18 +14,18 @@
 | Requerimientos | 10% | **Completo** | `01_INGENIERIA_DE_REQUERIMIENTOS.md`: negocio, roles, matriz, 3 procesos, 19 historias, MoSCoW, trazabilidad. |
 | Procesos del MVP | 15% | **Completo** | P-01 FEFO, P-02 merma, P-03 personal; pantallas y endpoints conectados. |
 | Autenticación, roles y contacto | 10% | **Completo** | JWT, roles en servidor, registro público como operador, `POST /users` admin-only, `POST /contacto`, pantallas Login/Registro/Contacto. |
-| API backend | 15% | **Completo en código** | JWT HS256, contraseñas con scrypt, códigos HTTP, CRUD de procesos, `users/me`, `devices`, OpenAPI, 10 pruebas. HTTPS público requiere despliegue. |
+| API backend | 15% | **Completo en código** | JWT HS256, contraseñas con scrypt, códigos HTTP, CRUD de procesos, `users/me`, `devices`, OpenAPI, 11 pruebas. HTTPS público requiere despliegue. |
 | Arquitectura | 15% | **Completo** | Clean por feature, MVVM, `StateFlow`, `collectAsStateWithLifecycle`, Hilt, casos de uso, `Result`, `SessionStore`. |
 | Red y Room | 10% | **Completo** | Retrofit 3 + kotlinx.serialization + OkHttp interceptor, DTOs, Room, outbox PENDING/SYNCED, reintento idempotente. |
 | FCM | 10% | **Implementado; credenciales configuradas; entrega en dispositivo pendiente** | Token al iniciar sesión, baja al cerrar, `DELETE /devices`, permiso contextual, canal `fefo_alerts`, deep links, push del backend en eventos. |
 | Hardware | 10% | **Completo** | Cámara, GPS y micrófono detrás de interfaces, casos de uso, permisos en contexto y liberación de recursos. |
-| Calidad y equipo | 5% | **Completo** | 24 pruebas Android, 10 pruebas API, documentación y guion de demostración. |
+| Calidad y equipo | 5% | **Completo** | 24 pruebas Android, 11 pruebas API, documentación y guion de demostración. |
 
 ### Lectura honesta
 
 - **FCM:** el código del cliente y del servidor está completo. `google-services.json` y la cuenta de servicio están configurados; en el AVD `Pixel_9` se registró el token, se recibió la notificación en `fefo_alerts` y el deep link abrió el dashboard. Las capturas están en `docs/unidad-4/evidencias/`.
 - **HTTPS:** la API corre en HTTP local para desarrollo. El despliegue HTTPS está preparado con `Dockerfile`, `.env.example` y `render.yaml`, pero requiere una cuenta de hosting.
-- **Evidencias multimedia:** las rutas de foto y audio son locales (`content://`, caché). La carga durable a un almacenamiento de objetos está fuera del MVP y declarada como Won't.
+- **Evidencias multimedia:** la foto del lote se recomprime y se comparte como `data:image/jpeg;base64`; audio y evidencia de merma siguen locales (`content://`, `.m4a`, caché). La carga persistente a un almacenamiento de objetos está fuera del MVP y declarada como Won't.
 
 ---
 
@@ -79,7 +79,7 @@ Ejecutar desde la raíz del repositorio.
 | --- | --- | --- |
 | Compilación | `./gradlew assembleDebug` | `BUILD SUCCESSFUL` |
 | Pruebas Android | `./gradlew testDebugUnitTest` | 24 pruebas, 0 fallos |
-| Pruebas API | `cd mock-api; npm test` | 10 pruebas, 0 fallos |
+| Pruebas API | `cd mock-api; npm test` | 11 pruebas, 0 fallos |
 | Contrato | Abrir `docs/farmastock-openapi.yaml` | Rutas y esquemas documentados |
 | APK | `app/build/outputs/apk/debug/app-debug.apk` | Archivo generado |
 
@@ -111,7 +111,7 @@ Capturas adicionales recomendadas para la defensa: recepción con fecha/foto/GPS
 
 ### Frases que conviene evitar
 
-- “La foto se sube al servidor”: en el MVP se guarda una URI local.
+- "Toda la evidencia se sube al servidor": la foto del lote se incorpora como base64; la evidencia de merma permanece local.
 - “El OCR lee la caducidad”: la fecha la captura el operador.
 - “Las notificaciones ya llegan siempre”: depende de un dispositivo registrado; la cuenta de servicio ya está configurada.
 - “Está desplegado en HTTPS”: el despliegue está preparado, no ejecutado.

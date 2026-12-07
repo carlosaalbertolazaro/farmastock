@@ -109,6 +109,34 @@ test("recepcion y retiro de lotes son idempotentes", async () => {
   assert.equal(list.body.length, 4);
 });
 
+test("foto de lote compartida llega a otro usuario como data image", async () => {
+  const operator = await login("operador@farmastock.local", "Operador123*");
+  const sharedPhoto = "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2w==";
+  const id = "batch-shared-photo";
+  const created = await request("/lotes", {
+    method: "POST",
+    token: operator.accessToken,
+    body: {
+      id,
+      productName: "Ibuprofeno",
+      batchCode: "LOT-SHARED-PHOTO",
+      expirationDate: "2027-12-31",
+      quantity: 5,
+      branchName: "Sucursal Centro",
+      photoUri: sharedPhoto,
+      latitude: 16.6,
+      longitude: -93.1,
+    },
+  });
+  assert.equal(created.status, 201);
+
+  const admin = await login();
+  const listed = await request("/lotes", { token: admin.accessToken });
+  const batch = listed.body.find((candidate) => candidate.id === id);
+  assert.equal(batch.photoUri, sharedPhoto);
+  assert.equal(batch.photoUri.startsWith("data:image/"), true);
+});
+
 test("edición de lote valida campos y conserva evidencia", async () => {
   const { accessToken } = await login("operador@farmastock.local", "Operador123*");
   const batch = {

@@ -214,7 +214,7 @@ Android validates + renders + local stores + hardware; backend revalidates + aut
 ## 13. Current limitations summarized
 
 - Sarid final API endpoints `/lotes`, `/mermas`, `/contacto`, `/devices`, `/users` need implement. Mock local works separate.
-- Evidence not uploaded; current server gets `content://`/local path strings. 
+- Batch photo is recompressed/shared as base64 `data:image`; shrinkage audio/photo remain local `content://`/cache paths.
 - Admin staff create works; no must-change-password UI; no user editing. 
 - No admin creation of lote UI; operator UI actual, backend reglas can differ but not forget app. 
 - No real FCM credentials.

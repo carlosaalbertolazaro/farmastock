@@ -3,6 +3,7 @@ package com.example.appcrud.features.fefo.presentation.components
 import android.content.Context
 import android.graphics.BitmapFactory
 import android.net.Uri
+import android.util.Base64
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
@@ -63,6 +64,11 @@ fun BatchPhoto(
 private suspend fun loadImage(context: Context, rawUri: String): ImageBitmap? =
     withContext(Dispatchers.IO) {
         try {
+            if (rawUri.startsWith("data:image/")) {
+                val encoded = rawUri.substringAfter(',').trim()
+                val bytes = Base64.decode(encoded, Base64.DEFAULT)
+                return@withContext BitmapFactory.decodeByteArray(bytes, 0, bytes.size)?.asImageBitmap()
+            }
             val uri = if (rawUri.startsWith("/")) {
                 Uri.fromFile(File(rawUri))
             } else {

@@ -430,7 +430,7 @@ La carpeta `mock-api/` contiene una API REST funcional para desarrollo y para el
 |---|---|---|
 | Pruebas Android | `./gradlew testDebugUnitTest` | 24 pruebas, 0 fallos |
 | Build debug | `./gradlew assembleDebug` | BUILD SUCCESSFUL |
-| Pruebas API | `cd mock-api; npm test` | 10 pruebas, 0 fallos |
+| Pruebas API | `cd mock-api; npm test` | 11 pruebas, 0 fallos |
 | OpenAPI | `docs/farmastock-openapi.yaml` | 11+ rutas documentadas |
 
 ---
@@ -442,7 +442,7 @@ La carpeta `mock-api/` contiene una API REST funcional para desarrollo y para el
 | Sin `google-services.json` no hay FCM real | Documentado; plugin condicional y `.example` |
 | Sin HTTPS desplegado no se cumple producción | `render.yaml` + Dockerfile + guía |
 | JSON no es base robusta | Aceptado para MVP académico; producción PostgreSQL |
-| Evidencias locales no se suben | Documentado; producción requiere multipart/signed URL |
+| Evidencia de merma local no se sube | Documentado; producción requiere multipart/signed URL u object storage |
 | Sin refresh token | Documentado; sesión de 8 h |
 | Sin WorkManager | Documentado; reintento manual/sincronización al abrir |
 | Sin pruebas instrumentadas | Documentado; se requiere dispositivo para hardware/FCM |
