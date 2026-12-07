@@ -1,3 +1,5 @@
+﻿import { createJwtSecret, hashPassword } from "./security.js";
+
 function dateWithOffset(now, days) {
   const date = new Date(now);
   date.setUTCDate(date.getUTCDate() + days);
@@ -7,19 +9,20 @@ function dateWithOffset(now, days) {
 export function createSeedData(now = new Date()) {
   const timestamp = now.getTime();
   return {
+    jwtSecret: process.env.JWT_SECRET || createJwtSecret(),
     users: [
       {
         id: "user-admin",
         name: "Gerente de Compras",
         email: "gerente@farmastock.local",
-        password: "Admin123*",
+        ...hashPassword("Admin123*"),
         role: "admin",
       },
       {
         id: "user-operator",
         name: "Operador de Almacén",
         email: "operador@farmastock.local",
-        password: "Operador123*",
+        ...hashPassword("Operador123*"),
         role: "operador",
       },
     ],

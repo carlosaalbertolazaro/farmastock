@@ -1,12 +1,9 @@
 import { createServer } from "node:http";
 import { randomUUID } from "node:crypto";
+import { hashPassword, issueToken, removePasswordFields, verifyPassword, verifyToken } from "./security.js";
+import { sendPushToUsers } from "./push.js";
 
-const SESSION_DURATION_MS = 8 * 60 * 60 * 1000;
-
-function publicUser(user) {
-  const { password: _password, ...safeUser } = user;
-  return safeUser;
-}
+const publicUser = removePasswordFields;
 
 function sendJson(response, status, payload) {
   const body = JSON.stringify(payload);
@@ -37,26 +34,22 @@ async function readJson(request) {
   }
 }
 
-function createSession(store, userId) {
-  const token = `${randomUUID()}${randomUUID()}`;
-  store.data.sessions[token] = {
-    userId,
-    expiresAt: Date.now() + SESSION_DURATION_MS,
-  };
-  return token;
+function createSession(store, user) {
+  return issueToken(user, store.data.jwtSecret);
 }
 
 function authenticatedUser(request, store) {
   const authorization = request.headers.authorization || "";
   const token = authorization.startsWith("Bearer ") ? authorization.slice(7) : "";
-  const session = store.data.sessions[token];
-  if (!session) return null;
-  if (session.expiresAt <= Date.now()) {
-    delete store.data.sessions[token];
-    store.save();
-    return null;
-  }
-  return store.data.users.find((user) => user.id === session.userId) || null;
+  const claims = verifyToken(token, store.data.jwtSecret);
+  if (!claims) return null;
+  return store.data.users.find((user) => user.id === claims.sub) || null;
+}
+
+function notify(store, userIds, payload) {
+  void sendPushToUsers(store, userIds, payload).catch(() => {
+    // La notificación es un efecto secundario: no debe tumbar el proceso de negocio.
+  });
 }
 
 function requireText(value, message) {
@@ -121,11 +114,10 @@ export function createMockServer(store) {
         const body = await readJson(request);
         const email = String(body.email || "").trim().toLowerCase();
         const user = store.data.users.find((candidate) => candidate.email.toLowerCase() === email);
-        if (!user || user.password !== body.password) {
+        if (!user || !verifyPassword(body.password, user)) {
           return sendJson(response, 400, { error: "Correo o contraseña incorrectos." });
         }
-        const accessToken = createSession(store, user.id);
-        store.save();
+        const accessToken = createSession(store, user);
         return sendJson(response, 200, { accessToken, user: publicUser(user) });
       }
 
@@ -142,11 +134,11 @@ export function createMockServer(store) {
           id: randomUUID(),
           name: email.split("@")[0],
           email,
-          password: body.password,
+          ...hashPassword(body.password),
           role: "operador",
         };
         store.data.users.push(user);
-        const accessToken = createSession(store, user.id);
+        const accessToken = createSession(store, user);
         store.save();
         return sendJson(response, 201, { accessToken, user: publicUser(user) });
       }
@@ -188,7 +180,7 @@ export function createMockServer(store) {
           id: randomUUID(),
           name: body.name.trim(),
           email,
-          password: body.password,
+          ...hashPassword(body.password),
           role,
           mustChangePassword: true,
         };
@@ -227,6 +219,20 @@ export function createMockServer(store) {
           store.data.lotes.push(batch);
         }
         store.save();
+        if (index < 0) {
+          const expiresAt = Date.parse(`${batch.expirationDate}T00:00:00Z`);
+          const daysRemaining = Math.ceil((expiresAt - Date.now()) / 86_400_000);
+          if (Number.isFinite(daysRemaining) && daysRemaining <= 30) {
+            const admins = store.data.users
+              .filter((candidate) => candidate.role === "admin")
+              .map((candidate) => candidate.id);
+            notify(store, admins, {
+              title: daysRemaining < 0 ? "Lote caducado recibido" : "Lote próximo a vencer",
+              body: `${batch.productName} (${batch.batchCode}) vence en ${daysRemaining} días.`,
+              data: { route: "dashboard" },
+            });
+          }
+        }
         return sendJson(response, index >= 0 ? 200 : 201, batch);
       }
 
@@ -275,6 +281,16 @@ export function createMockServer(store) {
           store.data.mermas.push(report);
         }
         store.save();
+        if (index < 0) {
+          const admins = store.data.users
+            .filter((candidate) => candidate.role === "admin")
+            .map((candidate) => candidate.id);
+          notify(store, admins, {
+            title: "Nueva merma pendiente",
+            body: `${report.batchLabel}: ${report.reason}`,
+            data: { route: "shrinkage-review" },
+          });
+        }
         return sendJson(response, index >= 0 ? 200 : 201, report);
       }
 
@@ -294,10 +310,15 @@ export function createMockServer(store) {
         report.reviewedBy = user.id;
         report.reviewedAt = Date.now();
         store.save();
+        notify(store, [report.reportedBy], {
+          title: body.reviewStatus === "APPROVED" ? "Merma aprobada" : "Merma rechazada",
+          body: `${report.batchLabel}: ${report.reason}`,
+          data: { route: "dashboard" },
+        });
         return sendJson(response, 200, report);
       }
 
-      if (method === "POST" && path === "/contacto") {
+      if (method === "POST" && (path === "/contacto" || path === "/contact")) {
         const body = await readJson(request);
         requireText(body.subject, "subject es obligatorio.");
         requireText(body.message, "message es obligatorio.");
@@ -333,6 +354,20 @@ export function createMockServer(store) {
         }
         store.save();
         return sendJson(response, existing ? 200 : 201, { id: device.id, status: "REGISTERED" });
+      }
+
+      const deviceMatch = path.match(/^\/devices\/([^/]+)$/);
+      if (method === "DELETE" && deviceMatch) {
+        const token = decodeURIComponent(deviceMatch[1]);
+        const device = store.data.devices.find(
+          (candidate) => candidate.token === token && candidate.userId === user.id,
+        );
+        if (!device) return sendJson(response, 404, { error: "Dispositivo no encontrado." });
+        store.data.devices = store.data.devices.filter(
+          (candidate) => candidate.token !== token,
+        );
+        store.save();
+        return sendJson(response, 200, { status: "UNREGISTERED" });
       }
 
       return sendJson(response, 404, { error: "Ruta no encontrada." });

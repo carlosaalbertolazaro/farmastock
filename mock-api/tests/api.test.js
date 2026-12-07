@@ -5,6 +5,8 @@ import { join } from "node:path";
 import { tmpdir } from "node:os";
 import { createMockServer } from "../src/app.js";
 import { JsonStore } from "../src/store.js";
+import { verifyToken } from "../src/security.js";
+import { sendPushToUsers } from "../src/push.js";
 
 let temporaryDirectory;
 let store;
@@ -141,6 +143,17 @@ test("solo admin aprueba mermas y operador conserva sus reportes", async () => {
   assert.equal((await request("/mermas", { token: admin.accessToken })).body.length, 3);
 });
 
+test("las cuentas guardan hash y un JWT alterado se rechaza", async () => {
+  const admin = await login();
+  assert.equal(store.data.users[0].password, undefined);
+  assert.ok(store.data.users[0].passwordHash);
+  assert.ok(store.data.users[0].passwordSalt);
+
+  const tampered = `${admin.accessToken.slice(0, -2)}xx`;
+  assert.equal((await request("/lotes", { token: tampered })).status, 401);
+  assert.equal((await request("/lotes", { token: "no-es-un-jwt" })).status, 401);
+});
+
 test("contacto y dispositivos quedan registrados", async () => {
   const { accessToken } = await login();
   const contact = await request("/contacto", {
@@ -151,6 +164,14 @@ test("contacto y dispositivos quedan registrados", async () => {
   assert.equal(contact.status, 201);
   assert.equal(contact.body.status, "RECEIVED");
 
+  const contactAlias = await request("/contact", {
+    method: "POST",
+    token: accessToken,
+    body: { subject: "Alias", message: "El endpoint contact también responde." },
+  });
+  assert.equal(contactAlias.status, 201);
+  assert.equal(contactAlias.body.status, "RECEIVED");
+
   const device = await request("/devices", {
     method: "POST",
     token: accessToken,
@@ -158,6 +179,19 @@ test("contacto y dispositivos quedan registrados", async () => {
   });
   assert.equal(device.status, 201);
   assert.equal(store.data.devices.length, 1);
+
+  const unregister = await request("/devices/fcm-test-token", {
+    method: "DELETE",
+    token: accessToken,
+  });
+  assert.equal(unregister.status, 200);
+  assert.equal(unregister.body.status, "UNREGISTERED");
+  assert.equal(store.data.devices.length, 0);
+
+  assert.equal((await request("/devices/fcm-test-token", {
+    method: "DELETE",
+    token: accessToken,
+  })).status, 404);
 });
 
 test("registro crea operador y users/me devuelve el perfil autenticado", async () => {
@@ -207,4 +241,28 @@ test("gerente crea personal sin seed y roles no pueden autoescalarse", async () 
   const listed = await request("/users", { token: admin.accessToken });
   assert.ok(listed.body.some((entry) => entry.email === "maria@farmastock.local"));
   assert.ok(listed.body.every((entry) => entry.password === undefined));
+});
+
+test("el JWT expira y el push se omite sin cuenta de servicio", async () => {
+  const admin = await login();
+  const claims = verifyToken(admin.accessToken, store.data.jwtSecret);
+  assert.equal(claims.role, "admin");
+  assert.equal(
+    verifyToken(admin.accessToken, store.data.jwtSecret, Date.now() + 9 * 60 * 60 * 1000),
+    null,
+  );
+
+  const previousPath = process.env.FIREBASE_SERVICE_ACCOUNT_PATH;
+  const previousInline = process.env.FIREBASE_SERVICE_ACCOUNT;
+  delete process.env.FIREBASE_SERVICE_ACCOUNT_PATH;
+  delete process.env.FIREBASE_SERVICE_ACCOUNT;
+
+  const result = await sendPushToUsers(store, ["user-admin"], {
+    title: "Prueba",
+    body: "Sin credenciales",
+  });
+  assert.equal(result.skipped, true);
+
+  if (previousPath !== undefined) process.env.FIREBASE_SERVICE_ACCOUNT_PATH = previousPath;
+  if (previousInline !== undefined) process.env.FIREBASE_SERVICE_ACCOUNT = previousInline;
 });

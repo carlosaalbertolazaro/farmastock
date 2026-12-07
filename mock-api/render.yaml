@@ -1,0 +1,17 @@
+services:
+  - type: web
+    name: farmastock-api
+    runtime: node
+    plan: starter
+    buildCommand: npm install --omit=dev
+    startCommand: npm start
+    healthCheckPath: /health
+    envVars:
+      - key: JWT_SECRET
+        generateValue: true
+      - key: DATA_FILE
+        value: /var/data/db.json
+    disk:
+      name: farmastock-data
+      mountPath: /var/data
+      sizeGB: 1
