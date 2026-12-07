@@ -1,12 +1,7 @@
 *.iml
 .gradle
 /local.properties
-/.idea/caches
-/.idea/libraries
-/.idea/modules.xml
-/.idea/workspace.xml
-/.idea/navEditor.xml
-/.idea/assetWizardSettings.xml
+.idea/
 .DS_Store
 /build
 /app/build/
@@ -25,3 +20,16 @@ local.properties
 /google-services.json
 /mock-api/data/db.json
 /mock-api/data/*.tmp
+
+# Material personal y documentación anterior: permanecen localmente, no se entregan.
+/FETCH_HEAD
+/docs/unidad-3/
+/docs/unidad-4/06_GUIA_EXPOSICION.md
+/docs/GUIA_ESTUDIO_EXAMEN_FARMASTOCK.md
+/docs/GUIA_ESTUDIO_EXAMEN_FARMASTOCK.pdf
+/docs/HARDWARE_STUDY_GUIDE.md
+/docs/FARMASTOCK_DEFENSA_Y_HANDOFF.pdf
+/docs/FARMASTOCK_DOCUMENTATION.md
+/docs/FARMASTOCK_PRODUCTION_GUIDE.md
+/docs/FARMASTOCK_SARID_API_GUIDE.md
+/docs/FARMASTOCK_TECHNICAL_GUIDE.md

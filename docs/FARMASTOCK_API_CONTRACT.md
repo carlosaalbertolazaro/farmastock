@@ -1,6 +1,6 @@
 # Contrato API esperado por FarmaStock Android
 
-> **Documentación completa para Sarid:** [FARMASTOCK_SARID_API_GUIDE.md](FARMASTOCK_SARID_API_GUIDE.md) y [farmastock-openapi.yaml](farmastock-openapi.yaml).
+> **Contrato OpenAPI:** [farmastock-openapi.yaml](farmastock-openapi.yaml).
 
 El backend heredado actualmente solo ofrece `POST /register`, `POST /login` y el CRUD anterior de equipos. Los siguientes contratos son los que consume esta versión Android y deben implementarse o adaptarse en el backend; no se presentan como servicios ya desplegados.
 

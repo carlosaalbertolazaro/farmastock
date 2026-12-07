@@ -210,7 +210,7 @@ Form subject/message. Calls API only authenticated current. Must `POST /contacto
 - No hardcoded production admin. 
 ## 12. API responsibilities divide Android/backend
 
-Android validates + renders + local stores + hardware; backend revalidates + auth + role + persistence + transaction + durable evidence + notifications + conflicts. Android success not server guarantee. Read `FARMASTOCK_SARID_API_GUIDE.md`.
+Android validates + renders + local stores + hardware; backend revalidates + auth + role + persistence + transaction + durable evidence + notifications + conflicts. Android success not server guarantee. Read `farmastock-openapi.yaml`.
 ## 13. Current limitations summarized
 
 - Sarid final API endpoints `/lotes`, `/mermas`, `/contacto`, `/devices`, `/users` need implement. Mock local works separate.

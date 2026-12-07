@@ -16,7 +16,6 @@
 | `03_ARQUITECTURA_Y_CONTRATOS.md` | Clean Architecture, MVVM, Hilt, Room, Retrofit, JWT, contratos REST, FEFO, hardware y FCM. | Android y backend |
 | `04_GUIA_DE_IMPLEMENTACION_BACKEND.md` | Puesta en marcha de la API, variables, Firebase Admin, despliegue y verificación. | Backend y demostración |
 | `05_SEGUIMIENTO_Y_EVIDENCIAS.md` | Matriz de rúbrica, checklist de evidencias, estado real y guion de demostración. | Equipo y profesor |
-| `06_GUIA_EXPOSICION.md` | Guía personal detallada: funcionamiento completo, hardware, API, FCM, pruebas, credenciales, guion y preguntas de defensa. | Estudiante y exposición |
 
 ## Entregable PDF
 
@@ -26,7 +25,7 @@ El reporte consolidado de Unidad 4 se genera desde este paquete documental:
 python scripts/generate_unit4_pdf.py
 ```
 
-La salida es `2026.AD.U3.RD.Proyecto Movil.253457.pdf`, en la raíz del repositorio, con el nombre solicitado por el curso. El reporte original de Unidad 3 quedó archivado en `docs/unidad-3/2026.AD.U3.RD.Proyecto Movil.253457.pdf`.
+La salida es `2026.AD.U3.RD.Proyecto Movil.253457.pdf`, en la raíz del repositorio, con el nombre solicitado por el curso.
 
 ## Documentos de apoyo en la raíz de `docs/`
 
@@ -35,9 +34,6 @@ La salida es `2026.AD.U3.RD.Proyecto Movil.253457.pdf`, en la raíz del reposito
 | `farmastock-openapi.yaml` | Contrato OpenAPI 3 de la API. |
 | `FARMASTOCK_API_CONTRACT.md` | Resumen legible del contrato. |
 | `FARMASTOCK_BUSINESS_RULES.md` | Reglas de negocio detalladas. |
-| `FARMASTOCK_TECHNICAL_GUIDE.md` | Guía técnica del código Android. |
-| `FARMASTOCK_PRODUCTION_GUIDE.md` | Brechas y pasos hacia producción. |
-| `GUIA_ESTUDIO_EXAMEN_FARMASTOCK.md` | Guía de estudio para la defensa. |
 
 ## Qué se puede demostrar hoy
 

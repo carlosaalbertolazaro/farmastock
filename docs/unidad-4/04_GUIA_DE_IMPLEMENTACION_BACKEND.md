@@ -322,4 +322,4 @@ Cobertura actual: 9 pruebas de integración.
 - Sin carga durable de fotos/audio.
 - Sin notificaciones programadas; los push son por evento de negocio.
 
-Estas limitaciones están documentadas en `docs/FARMASTOCK_PRODUCTION_GUIDE.md`. Para el alcance académico, la API cumple JWT, roles, códigos HTTP, dispositivos y los tres procesos.
+Estas limitaciones están documentadas en `docs/unidad-4/05_SEGUIMIENTO_Y_EVIDENCIAS.md`. Para el alcance académico, la API cumple JWT, roles, códigos HTTP, dispositivos y los tres procesos.

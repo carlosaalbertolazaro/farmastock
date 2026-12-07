@@ -64,14 +64,10 @@ Los contratos esperados por Android están en [`docs/FARMASTOCK_API_CONTRACT.md`
 
 El cliente ya incluye `app/google-services.json` para el proyecto de desarrollo (ignorado por Git) y el plugin de Google Services se aplica automáticamente. El backend carga `mock-api/.env` al iniciar y usa `FIREBASE_SERVICE_ACCOUNT_PATH` para el push; la cuenta de servicio vive fuera del repositorio. Sin ella la app compila y la API omite el envío sin romper los procesos.
 
-## Documentación para Sarid
+## Documentación adicional
 
-Paquete completo en **[`docs/FARMASTOCK_DOCUMENTATION.md`](docs/FARMASTOCK_DOCUMENTATION.md)**:
-
-- [`FARMASTOCK_PRODUCTION_GUIDE.md`](docs/FARMASTOCK_PRODUCTION_GUIDE.md): requisitos y checklist para producción / funcionamiento al 100 %.
-- [`FARMASTOCK_SARID_API_GUIDE.md`](docs/FARMASTOCK_SARID_API_GUIDE.md): implementación backend paso a paso.
 - [`farmastock-openapi.yaml`](docs/farmastock-openapi.yaml): contrato importable.
-- [`FARMASTOCK_TECHNICAL_GUIDE.md`](docs/FARMASTOCK_TECHNICAL_GUIDE.md): qué hace y por qué existe cada parte Android.
+- [`FARMASTOCK_API_CONTRACT.md`](docs/FARMASTOCK_API_CONTRACT.md): resumen legible del contrato.
 - [`FARMASTOCK_BUSINESS_RULES.md`](docs/FARMASTOCK_BUSINESS_RULES.md): roles, procesos, reglas FEFO, límites y aceptación.
 - [`mock-api/README.md`](mock-api/README.md): API local temporal.
 
@@ -79,7 +75,6 @@ Paquete completo en **[`docs/FARMASTOCK_DOCUMENTATION.md`](docs/FARMASTOCK_DOCUM
 
 - Reporte consolidado: [`2026.AD.U3.RD.Proyecto Movil.253457.pdf`](2026.AD.U3.RD.Proyecto Movil.253457.pdf), generado con `python scripts/generate_unit4_pdf.py`.
 - Paquete documental editable: [`docs/unidad-4/00_LEEME.md`](docs/unidad-4/00_LEEME.md).
-- Reporte original de Unidad 3: [`docs/unidad-3/2026.AD.U3.RD.Proyecto Movil.253457.pdf`](docs/unidad-3/2026.AD.U3.RD.Proyecto Movil.253457.pdf).
 
 ## Personal sin seeds
 
