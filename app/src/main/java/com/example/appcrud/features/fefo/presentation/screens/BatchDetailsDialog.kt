@@ -26,6 +26,7 @@ fun BatchDetailsDialog(
     batch: BatchItemUi,
     onDismissRequest: () -> Unit,
     onEditRequest: () -> Unit,
+    canEdit: Boolean = false,
 ) {
     val statusLabel = when (batch.status) {
         FefoStatus.GREEN -> "Vigente · ${batch.daysRemaining} días"
@@ -59,14 +60,18 @@ fun BatchDetailsDialog(
             }
         },
         confirmButton = {
-            Button(onClick = {
-                onDismissRequest()
-                onEditRequest()
-            }) { Text("Editar") }
+            if (canEdit) {
+                Button(onClick = {
+                    onDismissRequest()
+                    onEditRequest()
+                }) { Text("Editar") }
+            } else {
+                TextButton(onClick = onDismissRequest) { Text("Cerrar") }
+            }
         },
-        dismissButton = {
-            TextButton(onClick = onDismissRequest) { Text("Cerrar") }
-        },
+        dismissButton = if (canEdit) {
+            { TextButton(onClick = onDismissRequest) { Text("Cerrar") } }
+        } else null,
     )
 }
 

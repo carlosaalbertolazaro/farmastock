@@ -10,6 +10,8 @@ import android.os.Build
 import androidx.core.app.NotificationCompat
 import com.example.appcrud.MainActivity
 import com.example.appcrud.R
+import com.example.appcrud.core.storage.AppNotificationDao
+import com.example.appcrud.core.storage.AppNotificationEntity
 import com.example.appcrud.features.notifications.domain.usecase.RegisterDeviceTokenUseCase
 import com.google.firebase.messaging.FirebaseMessagingService
 import com.google.firebase.messaging.RemoteMessage
@@ -19,11 +21,13 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.cancel
 import kotlinx.coroutines.launch
+import java.util.UUID
 import javax.inject.Inject
 
 @AndroidEntryPoint
 class FarmaStockMessagingService : FirebaseMessagingService() {
     @Inject lateinit var registerDeviceToken: RegisterDeviceTokenUseCase
+    @Inject lateinit var appNotificationDao: AppNotificationDao
     private val serviceScope = CoroutineScope(SupervisorJob() + Dispatchers.IO)
 
     override fun onCreate() {
@@ -43,19 +47,31 @@ class FarmaStockMessagingService : FirebaseMessagingService() {
             ?: message.data["body"]
             ?: "Revisa la prioridad de salida de tus lotes."
         val batchId = message.data["batchId"]
-        val route = message.data["route"]
-        val deepLink = when {
-            route == "shrinkage-review" -> "farmastock://mermas/revision"
-            route == "contact" -> "farmastock://contacto"
-            route == "staff" -> "farmastock://admin/staff"
-            route == "shrinkage" && !batchId.isNullOrBlank() -> "farmastock://shrinkage/$batchId"
-            !batchId.isNullOrBlank() -> "farmastock://shrinkage/$batchId"
-            else -> "farmastock://dashboard"
+        val route = message.data["route"].orEmpty()
+        val deepLink = deepLinkFor(route, batchId)
+        val notificationId = message.messageId?.takeIf { it.isNotBlank() } ?: UUID.randomUUID().toString()
+        val createdAt = System.currentTimeMillis()
+
+        serviceScope.launch {
+            appNotificationDao.upsert(
+                AppNotificationEntity(
+                    id = notificationId,
+                    title = title,
+                    body = body,
+                    deepLink = deepLink,
+                    route = route,
+                    batchId = batchId,
+                    createdAt = createdAt,
+                    readAt = null,
+                    sourceMessageId = message.messageId,
+                ),
+            )
         }
+
         val intent = Intent(Intent.ACTION_VIEW, Uri.parse(deepLink), this, MainActivity::class.java)
         val pendingIntent = PendingIntent.getActivity(
             this,
-            message.messageId?.hashCode() ?: System.currentTimeMillis().toInt(),
+            notificationId.hashCode(),
             intent,
             PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE,
         )
@@ -69,12 +85,21 @@ class FarmaStockMessagingService : FirebaseMessagingService() {
             .setContentIntent(pendingIntent)
             .build()
         val manager = getSystemService(NotificationManager::class.java)
-        manager.notify(message.messageId?.hashCode() ?: System.currentTimeMillis().toInt(), notification)
+        manager.notify(notificationId.hashCode(), notification)
     }
 
     override fun onDestroy() {
         serviceScope.cancel()
         super.onDestroy()
+    }
+
+    private fun deepLinkFor(route: String, batchId: String?): String = when {
+        route == "shrinkage-review" -> "farmastock://mermas/revision"
+        route == "contact" -> "farmastock://contacto"
+        route == "staff" -> "farmastock://admin/staff"
+        route == "shrinkage" && !batchId.isNullOrBlank() -> "farmastock://shrinkage/$batchId"
+        !batchId.isNullOrBlank() -> "farmastock://shrinkage/$batchId"
+        else -> "farmastock://dashboard"
     }
 
     companion object {

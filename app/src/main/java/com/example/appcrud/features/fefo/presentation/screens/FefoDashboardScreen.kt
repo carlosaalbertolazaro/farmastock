@@ -98,6 +98,7 @@ fun FefoDashboardScreen(
     onNavigateToReviewShrinkage: () -> Unit,
     onNavigateToContact: () -> Unit,
     onNavigateToStaff: () -> Unit,
+    onNavigateToNotifications: () -> Unit,
     onLogout: () -> Unit,
 ) {
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
@@ -105,22 +106,11 @@ fun FefoDashboardScreen(
     var permissionMessage by remember { mutableStateOf<String?>(null) }
     var permissionPermanent by remember { mutableStateOf(false) }
 
-    fun showNotificationStatus() {
-        FarmaStockMessagingService.ensureNotificationChannel(context)
-        if (notificationsEnabled(context)) {
-            permissionMessage = "Notificaciones FarmaStock activadas. Canal: Alertas FEFO."
-            permissionPermanent = false
-        } else {
-            permissionMessage = "Las notificaciones están bloqueadas. Actívalas para recibir alertas de caducidad y mermas."
-            permissionPermanent = true
-        }
-    }
-
     val notificationPermission = rememberLauncherForActivityResult(
         ActivityResultContracts.RequestPermission(),
     ) { granted ->
         if (granted) {
-            showNotificationStatus()
+            onNavigateToNotifications()
         } else if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
             permissionMessage = "Activa las notificaciones para recibir alertas de caducidad y mermas."
             permissionPermanent = isPermissionPermanentlyDenied(
@@ -155,7 +145,7 @@ fun FefoDashboardScreen(
             ) {
                 notificationPermission.launch(Manifest.permission.POST_NOTIFICATIONS)
             } else {
-                showNotificationStatus()
+                onNavigateToNotifications()
             }
         },
         onLogout = {
@@ -234,7 +224,7 @@ fun FefoDashboardContent(
                         }
                     }
                     IconButton(onClick = onRequestNotifications) {
-                        Icon(Icons.Default.Notifications, contentDescription = "Activar notificaciones")
+                        Icon(Icons.Default.Notifications, contentDescription = "Notificaciones")
                     }
                     IconButton(onClick = onNavigateToContact) {
                         Icon(Icons.Default.SupportAgent, contentDescription = "Contáctame")
@@ -488,7 +478,9 @@ private fun BatchFefoCard(
             Spacer(Modifier.height(8.dp))
             Row(horizontalArrangement = Arrangement.spacedBy(4.dp)) {
                 TextButton(onClick = { showDetails = true }) { Text("Detalles") }
-                TextButton(onClick = { showEdit = true }) { Text("Editar") }
+                if (showOperations) {
+                    TextButton(onClick = { showEdit = true }) { Text("Editar") }
+                }
             }
             if (showOperations && batch.status != FefoStatus.GREEN) {
                 Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
@@ -510,9 +502,10 @@ private fun BatchFefoCard(
             batch = batch,
             onDismissRequest = { showDetails = false },
             onEditRequest = { showEdit = true },
+            canEdit = showOperations,
         )
     }
-    if (showEdit) {
+    if (showEdit && showOperations) {
         BatchEditDialog(
             batch = batch,
             onDismissRequest = { showEdit = false },

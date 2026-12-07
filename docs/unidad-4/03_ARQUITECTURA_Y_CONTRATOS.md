@@ -373,7 +373,14 @@ Evento de negocio en backend
 Android
   → FarmaStockMessagingService.onMessageReceived
   → canal fefo_alerts
-  → PendingIntent con deep link
+  → Room app_notifications: historial persistente + leído/no leído
+→ pantalla Notificaciones
+→ PendingIntent con deep link
+→ setAutoCancel no borra el historial FarmaStock
+
+Payload FCM
+→ data-only + data.title/data.body + route + batchId
+→ FarmaStockMessagingService construye notificación Android; no duplica FCM
   → abre dashboard, revisión de mermas o reporte
 
 Logout

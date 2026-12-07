@@ -4,20 +4,29 @@ import { readFileSync } from "node:fs";
 let cachedAccessToken = null;
 let cachedAccessTokenExpiresAt = 0;
 
+function normalizeServiceAccount(serviceAccount) {
+  if (typeof serviceAccount.private_key === "string") {
+    serviceAccount.private_key = serviceAccount.private_key.replace(/\\n/g, "\n");
+  }
+  return serviceAccount;
+}
+
 function readServiceAccount() {
   const inline = process.env.FIREBASE_SERVICE_ACCOUNT;
   const path = process.env.FIREBASE_SERVICE_ACCOUNT_PATH;
   if (inline) {
     try {
-      return JSON.parse(inline.replace(/\\n/g, "\n"));
+      return normalizeServiceAccount(JSON.parse(inline));
     } catch {
+      console.warn("[push] FIREBASE_SERVICE_ACCOUNT no contiene JSON válido.");
       return null;
     }
   }
   if (path) {
     try {
-      return JSON.parse(readFileSync(path, "utf8"));
+      return normalizeServiceAccount(JSON.parse(readFileSync(path, "utf8")));
     } catch {
+      console.warn("[push] no se pudo leer FIREBASE_SERVICE_ACCOUNT_PATH.");
       return null;
     }
   }
@@ -82,10 +91,15 @@ async function sendOne(serviceAccount, token, payload) {
       body: JSON.stringify({
         message: {
           token,
-          notification: { title: payload.title, body: payload.body },
-          data: Object.fromEntries(
-            Object.entries(payload.data || {}).map(([key, value]) => [key, String(value)]),
-          ),
+          // Data-only: FarmaStockMessagingService crea la notificación,
+          // registra el historial y aplica canal + deep link. FCM no duplica.
+          data: {
+            title: String(payload.title || "Alerta FarmaStock"),
+            body: String(payload.body || "Revisa la prioridad de salida de tus lotes."),
+            ...Object.fromEntries(
+              Object.entries(payload.data || {}).map(([key, value]) => [key, String(value)]),
+            ),
+          },
           android: {
             priority: "high",
             notification: { channel_id: "fefo_alerts" },

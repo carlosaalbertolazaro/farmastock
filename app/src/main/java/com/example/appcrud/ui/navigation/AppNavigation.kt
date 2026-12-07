@@ -24,6 +24,7 @@ import com.example.appcrud.features.auth.presentation.viewmodel.SessionViewModel
 import com.example.appcrud.features.contact.presentation.screens.ContactScreen
 import com.example.appcrud.features.fefo.presentation.screens.BatchReceptionScreen
 import com.example.appcrud.features.fefo.presentation.screens.FefoDashboardScreen
+import com.example.appcrud.features.notifications.presentation.screens.NotificationsScreen
 import com.example.appcrud.features.shrinkage.presentation.screens.ShrinkageReportScreen
 import com.example.appcrud.features.shrinkage.presentation.screens.ShrinkageReviewScreen
 import com.example.appcrud.features.staff.presentation.screens.StaffManagementScreen
@@ -37,6 +38,7 @@ private const val SHRINKAGE_ROUTE = "mermas/reporte/{batchId}"
 private const val REVIEW_SHRINKAGE_ROUTE = "mermas/revision"
 private const val CONTACT_ROUTE = "contacto"
 private const val STAFF_ROUTE = "admin/staff"
+private const val NOTIFICATIONS_ROUTE = "notifications"
 
 @Composable
 fun AppNavigation(
@@ -72,7 +74,8 @@ fun AppNavigation(
             currentRoute.startsWith("operador/") ||
             currentRoute.startsWith("lotes/") ||
             currentRoute.startsWith("mermas/") ||
-            currentRoute == CONTACT_ROUTE
+            currentRoute == CONTACT_ROUTE ||
+            currentRoute == NOTIFICATIONS_ROUTE
         val isAdminOnlyRoute = currentRoute == REVIEW_SHRINKAGE_ROUTE ||
             currentRoute == STAFF_ROUTE
         if (sessionState.session == null && isProtectedRoute) {
@@ -150,6 +153,24 @@ fun AppNavigation(
             )
         }
         composable(
+            route = NOTIFICATIONS_ROUTE,
+            deepLinks = listOf(navDeepLink { uriPattern = "farmastock://notifications" }),
+        ) {
+            NotificationsScreen(
+                viewModel = hiltViewModel(),
+                onNavigateBack = { navController.popBackStack() },
+                onOpenNotification = { uri ->
+                    if (uri == "farmastock://dashboard") {
+                        navController.replaceAll(
+                            sessionState.session?.role?.dashboardRoute() ?: LOGIN_ROUTE,
+                        )
+                    } else {
+                        navController.handleDeepLink(Intent(Intent.ACTION_VIEW, Uri.parse(uri)))
+                    }
+                },
+            )
+        }
+        composable(
             route = CONTACT_ROUTE,
             deepLinks = listOf(navDeepLink { uriPattern = "farmastock://contacto" }),
         ) {
@@ -172,6 +193,7 @@ private fun FarmaDashboardDestination(navController: NavHostController) {
         onNavigateToReviewShrinkage = { navController.navigate(REVIEW_SHRINKAGE_ROUTE) },
         onNavigateToContact = { navController.navigate(CONTACT_ROUTE) },
         onNavigateToStaff = { navController.navigate(STAFF_ROUTE) },
+        onNavigateToNotifications = { navController.navigate(NOTIFICATIONS_ROUTE) },
         onLogout = { navController.replaceAll(LOGIN_ROUTE) },
     )
 }

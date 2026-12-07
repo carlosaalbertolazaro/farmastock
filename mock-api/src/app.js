@@ -46,9 +46,44 @@ function authenticatedUser(request, store) {
   return store.data.users.find((user) => user.id === claims.sub) || null;
 }
 
+function pushErrorSummary(detail) {
+  try {
+    const parsed = JSON.parse(detail);
+    return {
+      code: parsed.error?.code,
+      status: parsed.error?.status,
+      message: parsed.error?.message,
+      errorCode: parsed.error?.details?.find((entry) => entry.errorCode)?.errorCode,
+    };
+  } catch {
+    return { message: String(detail || "").slice(0, 300) };
+  }
+}
+
 function notify(store, userIds, payload) {
-  void sendPushToUsers(store, userIds, payload).catch(() => {
+  void sendPushToUsers(store, userIds, payload).then((result) => {
+    if (result.skipped) {
+      console.warn("[push] omitido", {
+        title: payload.title,
+        reason: result.reason,
+        recipients: userIds.length,
+      });
+      return;
+    }
+    for (const item of result.results || []) {
+      if (item.ok) {
+        console.log("[push] enviado", { title: payload.title });
+      } else {
+        console.warn("[push] no enviado", {
+          title: payload.title,
+          unregistered: item.unregistered,
+          error: pushErrorSummary(item.detail),
+        });
+      }
+    }
+  }).catch(() => {
     // La notificación es un efecto secundario: no debe tumbar el proceso de negocio.
+    console.warn("[push] error", { title: payload.title });
   });
 }
 
