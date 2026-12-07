@@ -31,7 +31,7 @@ data class BatchItemUi(
 data class FefoDashboardUiState(
     val isLoading: Boolean = true,
     val isOffline: Boolean = false,
-    val userRoleLabel: String = "Operador · Sucursal Centro",
+    val userRoleLabel: String = "Operador",
     val isAdmin: Boolean = false,
     val expiringSoonCount: Int = 0,
     val expiredCount: Int = 0,
@@ -57,9 +57,9 @@ class FefoDashboardViewModel @Inject constructor(
             it.copy(
                 isAdmin = session?.role == UserRole.ADMIN,
                 userRoleLabel = if (session?.role == UserRole.ADMIN) {
-                    "Gerente · Alertas globales"
+                    "Gerente"
                 } else {
-                    "Operador · Sucursal Centro"
+                    "Operador"
                 },
             )
         }

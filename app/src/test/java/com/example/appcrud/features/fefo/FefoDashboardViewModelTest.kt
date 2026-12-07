@@ -80,7 +80,7 @@ class FefoDashboardViewModelTest {
         val viewModel = createViewModel(FakeFefoRepository(), role = UserRole.ADMIN)
 
         assertTrue(viewModel.uiState.value.isAdmin)
-        assertEquals("Gerente · Alertas globales", viewModel.uiState.value.userRoleLabel)
+        assertEquals("Gerente", viewModel.uiState.value.userRoleLabel)
     }
 
     private fun createViewModel(

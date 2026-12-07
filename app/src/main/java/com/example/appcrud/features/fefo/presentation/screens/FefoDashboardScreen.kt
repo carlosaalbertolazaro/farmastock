@@ -158,35 +158,32 @@ fun FefoDashboardContent(
                 ),
                 title = {
                     Column {
-                        Text("FarmaStock", style = MaterialTheme.typography.headlineSmall)
                         Text(
-                            uiState.userRoleLabel,
-                            style = MaterialTheme.typography.labelMedium,
-                            color = Color.White.copy(alpha = 0.85f),
+                            "FarmaStock",
+                            style = MaterialTheme.typography.headlineSmall,
+                            maxLines = 1,
                         )
-                    }
-                },
-                actions = {
-                    Surface(
-                        color = Color.White.copy(alpha = 0.16f),
-                        shape = RoundedCornerShape(20.dp),
-                    ) {
-                        Row(
-                            verticalAlignment = Alignment.CenterVertically,
-                            modifier = Modifier.padding(horizontal = 8.dp, vertical = 5.dp),
-                        ) {
+                        Row(verticalAlignment = Alignment.CenterVertically) {
                             Icon(
                                 if (uiState.isOffline) Icons.Default.CloudOff else Icons.Default.CloudDone,
                                 contentDescription = null,
-                                modifier = Modifier.size(15.dp),
+                                modifier = Modifier.size(14.dp),
                             )
                             Spacer(Modifier.width(4.dp))
                             Text(
-                                if (uiState.isOffline) "Offline" else "Online",
+                                if (uiState.isOffline) {
+                                    "${uiState.userRoleLabel} · Offline"
+                                } else {
+                                    uiState.userRoleLabel
+                                },
                                 style = MaterialTheme.typography.labelMedium,
+                                color = Color.White.copy(alpha = 0.85f),
+                                maxLines = 1,
                             )
                         }
                     }
+                },
+                actions = {
                     if (uiState.isAdmin) {
                         IconButton(onClick = onNavigateToReviewShrinkage) {
                             Icon(Icons.Default.FactCheck, contentDescription = "Revisar mermas")
