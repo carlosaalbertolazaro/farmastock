@@ -5,7 +5,7 @@
 **Modalidad:** individual  
 **Propósito:** reunir los entregables de requerimientos, wireframes, arquitectura, backend y evidencias del MVP FarmaStock.
 
-> Estos documentos describen el **MVP implementado** en la rama `feat/farmastock-mvp`. Cuando una capacidad depende de credenciales externas (Firebase, HTTPS) se indica como **configuración pendiente**, no como funcionalidad ya demostrada.
+> Estos documentos describen el **MVP implementado** en la rama `main` (merge de `feat/farmastock-mvp`). Cuando una capacidad depende de credenciales externas (Firebase, HTTPS) se indica como **configuración pendiente**, no como funcionalidad ya demostrada.
 
 ## Archivos
 
@@ -16,6 +16,16 @@
 | `03_ARQUITECTURA_Y_CONTRATOS.md` | Clean Architecture, MVVM, Hilt, Room, Retrofit, JWT, contratos REST, FEFO, hardware y FCM. | Android y backend |
 | `04_GUIA_DE_IMPLEMENTACION_BACKEND.md` | Puesta en marcha de la API, variables, Firebase Admin, despliegue y verificación. | Backend y demostración |
 | `05_SEGUIMIENTO_Y_EVIDENCIAS.md` | Matriz de rúbrica, checklist de evidencias, estado real y guion de demostración. | Equipo y profesor |
+
+## Entregable PDF
+
+El reporte consolidado de Unidad 4 se genera desde este paquete documental:
+
+```powershell
+python scripts/generate_unit4_pdf.py
+```
+
+La salida es `2026.AD.U3.RD.Proyecto Movil.253457.pdf`, en la raíz del repositorio, con el nombre solicitado por el curso. El reporte original de Unidad 3 quedó archivado en `docs/unidad-3/2026.AD.U3.RD.Proyecto Movil.253457.pdf`.
 
 ## Documentos de apoyo en la raíz de `docs/`
 

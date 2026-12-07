@@ -1,7 +1,7 @@
 # 05 · Seguimiento, rúbrica y evidencias — FarmaStock
 
 **Fecha de corte:** 6 de diciembre de 2026  
-**Rama:** `feat/farmastock-mvp`  
+**Rama:** `main` (merge de `feat/farmastock-mvp`)  
 **Modalidad:** individual  
 **Estado general:** MVP funcional; dos capacidades dependen de credenciales externas (push real y HTTPS público).
 

@@ -4,7 +4,7 @@
 **Asignatura:** Desarrollo de aplicaciones móviles · Android nativo  
 **Modalidad actual:** individual  
 **Versión:** 2.0 · diciembre de 2026  
-**Estado:** documento de alcance alineado al código de la rama `feat/farmastock-mvp`.
+**Estado:** documento de alcance alineado al código de la rama `main`.
 
 > Este documento describe el MVP **implementado**. Cuando una capacidad es una propuesta futura se marca explícitamente como **fuera de alcance** o **Won't**. No se presentan entrevistas, métricas ni integraciones que no existan en el repositorio.
 

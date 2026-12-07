@@ -75,6 +75,12 @@ Paquete completo en **[`docs/FARMASTOCK_DOCUMENTATION.md`](docs/FARMASTOCK_DOCUM
 - [`FARMASTOCK_BUSINESS_RULES.md`](docs/FARMASTOCK_BUSINESS_RULES.md): roles, procesos, reglas FEFO, límites y aceptación.
 - [`mock-api/README.md`](mock-api/README.md): API local temporal.
 
+## Entregables de Unidad 4
+
+- Reporte consolidado: [`2026.AD.U3.RD.Proyecto Movil.253457.pdf`](2026.AD.U3.RD.Proyecto Movil.253457.pdf), generado con `python scripts/generate_unit4_pdf.py`.
+- Paquete documental editable: [`docs/unidad-4/00_LEEME.md`](docs/unidad-4/00_LEEME.md).
+- Reporte original de Unidad 3: [`docs/unidad-3/2026.AD.U3.RD.Proyecto Movil.253457.pdf`](docs/unidad-3/2026.AD.U3.RD.Proyecto Movil.253457.pdf).
+
 ## Personal sin seeds
 
 Un `admin` puede abrir **Administración de personal** y crear un trabajador `operador` u otro `admin`. Android llama a `POST /users`, que debe ser admin-only, validar datos, usar contraseña temporal segura, no devolver secretos y no permitir autoescalación. El primer admin de producción se provisiona separadamente. No se agregan usuarios a seeds para probar este flujo.

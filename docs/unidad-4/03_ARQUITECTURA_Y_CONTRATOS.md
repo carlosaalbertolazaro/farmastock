@@ -1,7 +1,7 @@
 # 03 · Arquitectura, seguridad y contratos — FarmaStock
 
 **Propósito:** explicar cómo está construida la app, qué contratos consume y qué debe respetar el backend para que el MVP funcione.  
-**Estado:** alineado a la rama `feat/farmastock-mvp`, diciembre de 2026.
+**Estado:** alineado a la rama `main`, diciembre de 2026.
 
 ---
 
