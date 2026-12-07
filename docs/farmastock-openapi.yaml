@@ -3,9 +3,11 @@ info:
   title: FarmaStock API
   version: 1.0.0
   description: >
-    Contrato mínimo para el APK FarmaStock. JSON UTF-8 directo sin envoltura data.
-    GET /users/me es recomendado pero no lo consume; GET /users administrativo es opcional; POST /users es necesario para Administración de personal.
-    POST /evidencias es recomendado para producción; el APK actual no sube binarios multipart; ver guía de evidencias.
+    Contrato para el APK FarmaStock. JSON UTF-8 directo sin envoltura data.
+    GET /users/me está implementado y probado; la app usa el usuario devuelto por /login.
+    POST /users es necesario para Administración de personal y exige rol admin.
+    /contacto y /contact son alias del mismo recurso de soporte.
+    POST /evidencias es recomendado para producción; el APK actual no sube binarios multipart.
 servers:
   - url: http://10.0.2.2:3000
     description: Emulador Android contra API local
@@ -290,6 +292,25 @@ paths:
         '400': { $ref: '#/components/responses/BadRequest' }
         '401': { $ref: '#/components/responses/Unauthorized' }
 
+  /contact:
+    post:
+      tags: [Contact]
+      summary: Alias de /contacto para el requisito contact
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [subject, message]
+              properties:
+                subject: { type: string, minLength: 3 }
+                message: { type: string, minLength: 10 }
+      responses:
+        '201': { description: Persistido }
+        '400': { $ref: '#/components/responses/BadRequest' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+
   /devices:
     post:
       tags: [Devices]
@@ -310,6 +331,20 @@ paths:
         '201': { description: Token registrado }
         '400': { $ref: '#/components/responses/BadRequest' }
         '401': { $ref: '#/components/responses/Unauthorized' }
+
+  /devices/{token}:
+    delete:
+      tags: [Devices]
+      summary: Desasociar token FCM al cerrar sesión
+      parameters:
+        - name: token
+          in: path
+          required: true
+          schema: { type: string }
+      responses:
+        '200': { description: Token desasociado }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '404': { $ref: '#/components/responses/NotFound' }
 
 components:
   securitySchemes:

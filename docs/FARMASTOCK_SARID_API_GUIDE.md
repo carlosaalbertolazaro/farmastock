@@ -859,7 +859,7 @@ Para mermas no usar un `DO UPDATE SET review_status='PENDING'`. En conflicto act
 
 ## 14. Referencia local temporal vs backend final
 
-Para enseñar/validar contratos ejecutar `mock-api`. Usa `db.json`, sesiones memoria+disco, JWT-like opaque token, contraseñas seed públicas, no Firebase Admin, no subida binaria, no producción.
+Para enseñar/validar contratos ejecutar `mock-api`. Usa `db.json`, JWT HS256, contraseñas con `scrypt`, roles, dispositivos y push opcional con Firebase Admin; no tiene subida binaria ni es producción.
 
 Sarid no necesita convertir el repositorio Android. Primero hacer API contra `docs/farmastock-openapi.yaml` y `mock-api` tests; después compilar Android contra API final HTTPS. No hay clase backend a copiar en Kotlin; este documento es contrato, no arquitectura obligatoria backend.
 

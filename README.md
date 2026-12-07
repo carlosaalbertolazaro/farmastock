@@ -62,7 +62,7 @@ Cuenta del gerente: `gerente@farmastock.local` / `Admin123*`. Cuenta del operado
 
 Los contratos esperados por Android están en [`docs/FARMASTOCK_API_CONTRACT.md`](docs/FARMASTOCK_API_CONTRACT.md). Para usar el backend final, compila con `-PAPI_BASE_URL=https://API_FINAL/`.
 
-Para recibir FCM real se debe agregar el `google-services.json` correspondiente y configurar Firebase Admin en el servidor. No se incluyeron credenciales ficticias.
+El cliente ya incluye `app/google-services.json` para el proyecto de desarrollo (ignorado por Git) y el plugin de Google Services se aplica automáticamente. Para que el servidor envíe push real falta la cuenta de servicio de Firebase Admin; sin ella la app compila y la API omite el envío sin romper los procesos.
 
 ## Documentación para Sarid
 

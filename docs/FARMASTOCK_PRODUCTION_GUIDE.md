@@ -16,11 +16,11 @@ Verificación actual:
 
 - `testDebugUnitTest`: **22 Android tests, 0 fallos**.
 - `assembleDebug`: **BUILD SUCCESSFUL**.
-- `mock-api npm test`: **7 API tests, 0 fallos**.
+- `mock-api npm test`: **9 API tests, 0 fallos**.
 - `assembleDebug` produce APK **debug no firmado para producción**.
 - `mock-api` no es backend final.
-- `google-services.json` y Firebase Admin no están incluidos.
-- El contrato `/lotes`, `/mermas`, `/contacto`, `/devices`, `/users` está definido, pero **Sarid debe implementarlo**.
+- `app/google-services.json` está configurado localmente (ignorado por Git); falta la cuenta de servicio de Firebase Admin en el servidor.
+- La API ya implementa `/lotes`, `/mermas`, `/contacto`, `/devices`, `/users` con JWT y roles; sigue siendo un backend académico con persistencia JSON.
 - No se afirma una garantía de “100 %”: producción exige pruebas reales, seguridad, operación, dispositivo y backend.
 
 No se necesita rehacer Clean Architecture. Se necesita **cerrar integraciones externas y endurecer release**.
@@ -72,16 +72,16 @@ A no garantiza cero bugs; B reduce riesgos. Una versión con API mínima y funci
 | `mock-api` `npm start` | persistencia JSON/público | apagar; API Sarid |
 | seeds `gerente@farmastock.local`, `operador@farmastock.local`; `Admin123*`, `Operador123*`, `Temporal123*` | producción | borrar de DB prod, no documentar reales, rotar |
 | `mock-api/data/db.json` | datos reales | no usar; DB persistente |
-| `network_security_config` debug permite cleartext | production traffic | release HTTPS no cleartext; revisar merge |
-| `app/src/main/res/xml/network_security_config.xml` dominios 10.0.2.2/192.168 | backend final | eliminar no necesarios prod |
-| `android:allowBackup=true` | datos sensibles backup no auditado | `false` o reglas seguras |
-| no `google-services.json` | FCM no funciona | crear en Firebase para applicationId |
-| no `com.google.gms.google-services` plugin | Firebase no inicializado | agregar plugin + `google-services.json` |
-| no Firebase Admin backend | no se envían FCM reales | backend service account + eventos |
-| no `POST /devices` backend real | token no registrado | implementar |
+| `network_security_config` debug permite cleartext | solo desarrollo local | release bloquea cleartext; verificar merge |
+| `app/src/main/res/xml/network_security_config.xml` solo HTTPS | release seguro | mantener; no agregar dominios HTTP |
+| `android:allowBackup=false` | evita respaldos no auditados | mantener o usar reglas seguras |
+| `google-services.json` solo local | cada entorno necesita el suyo | descargarlo en Firebase para applicationId |
+| plugin Google Services condicional | no se aplica sin el archivo | colocar `app/google-services.json` al compilar |
+| cuenta de servicio Firebase Admin no configurada | no se envían FCM reales | definir `FIREBASE_SERVICE_ACCOUNT_PATH` o `FIREBASE_SERVICE_ACCOUNT` |
+| `POST /devices` implementado en la API | token registrado por usuario | mantener y probar en dispositivo |
 | no `POST /users/me/password` app/backend | `mustChangePassword` no aplicado | implementar |
 | `POST /register` público | admin self-service no; operador registration policy | desactivar o restringir + quitar pantalla app si no se usa |
-| no `DELETE /devices` | token puede seguir activo logout | implementar + llamar logout |
+| `DELETE /devices/{token}` implementado | token se desasocia al cerrar sesión | mantener y probar con Firebase real |
 | no `POST /evidencias` | rutas locales no disponibles server | subida durable |
 | `content://` `CapturedPhoto.uri`, cache `.jpg`, `.m4a`, local `filePath` | pérdida/no acceso remoto | persistent object URLs |
 | Room v1 `exportSchema=false` no migrations | upgrades pueden fallar | migrations/export schemas/test |

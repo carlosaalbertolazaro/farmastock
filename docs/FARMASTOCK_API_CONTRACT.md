@@ -63,4 +63,4 @@ Las rutas locales de archivos acreditan la captura en el dispositivo, pero no su
 
 ## Firebase
 
-El servicio, canal `fefo_alerts`, permiso y deep links están implementados. Para recibir mensajes reales se debe agregar el `google-services.json` de la aplicación y configurar Firebase Admin en el backend. No se incluyeron credenciales ficticias.
+El servicio, canal `fefo_alerts`, permiso y deep links están implementados. El cliente ya cuenta con `app/google-services.json` de desarrollo y el plugin de Google Services se aplica cuando el archivo existe. Para enviar mensajes reales falta configurar la cuenta de servicio de Firebase Admin en el servidor; sin ella la API omite el envío y lo informa.
