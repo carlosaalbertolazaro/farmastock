@@ -23,7 +23,7 @@
 
 ### Lectura honesta
 
-- **FCM:** el código del cliente y del servidor está completo. `google-services.json` y la cuenta de servicio ya están configurados; la API obtuvo un token de Firebase y solo rechazó un token de prueba inválido. Falta registrar un dispositivo real y capturar la notificación.
+- **FCM:** el código del cliente y del servidor está completo. `google-services.json` y la cuenta de servicio están configurados; en el AVD `Pixel_9` se registró el token, se recibió la notificación en `fefo_alerts` y el deep link abrió el dashboard. Las capturas están en `docs/unidad-4/evidencias/`.
 - **HTTPS:** la API corre en HTTP local para desarrollo. El despliegue HTTPS está preparado con `Dockerfile`, `.env.example` y `render.yaml`, pero requiere una cuenta de hosting.
 - **Evidencias multimedia:** las rutas de foto y audio son locales (`content://`, caché). La carga durable a un almacenamiento de objetos está fuera del MVP y declarada como Won't.
 
@@ -83,18 +83,17 @@ Ejecutar desde la raíz del repositorio.
 | Contrato | Abrir `docs/farmastock-openapi.yaml` | Rutas y esquemas documentados |
 | APK | `app/build/outputs/apk/debug/app-debug.apk` | Archivo generado |
 
-### Capturas sugeridas para el reporte
+### Capturas para el reporte
 
-1. Login con error y con éxito.
-2. Dashboard de operador con semáforo y acciones.
-3. Dashboard de admin sin acciones operativas.
-4. Recepción con fecha, foto y GPS.
-5. Reporte de merma con audio.
-6. Revisión de mermas por el gerente.
-7. Administración de personal.
-8. Contacto con canales directos.
-9. Pruebas Android y API en terminal.
-10. `POST /devices` y `DELETE /devices` en la API.
+En `docs/unidad-4/evidencias/` se conservan capturas reales tomadas del AVD `Pixel_9`:
+
+1. `01_login.png` — pantalla de inicio de sesión.
+2. `02_dashboard.png` — dashboard del gerente con semáforo FEFO.
+3. `03_contacto.png` — pantalla de contacto con canales directos.
+4. `04_notificacion_push.png` — notificación real recibida en el canal `fefo_alerts`.
+5. `05_deep_link_dashboard.png` — dashboard abierto al tocar la notificación.
+
+Capturas adicionales recomendadas para la defensa: recepción con fecha/foto/GPS, reporte de merma con audio, revisión de mermas y administración de personal.
 
 ---
 
@@ -135,7 +134,7 @@ Ejecutar desde la raíz del repositorio.
 - [x] Cámara, GPS y micrófono.
 - [x] Código FCM de cliente y servidor.
 - [x] Cuenta de servicio de Firebase configurada para push real.
-- [ ] Entrega de una notificación real en dispositivo.
+- [x] Entrega de una notificación real en dispositivo.
 - [ ] Despliegue HTTPS público.
 - [x] Reporte PDF de Unidad 4 con el nombre solicitado.
 
@@ -147,7 +146,7 @@ Ejecutar desde la raíz del repositorio.
 
 | Riesgo | Impacto | Mitigación |
 | --- | --- | --- |
-| Sin dispositivo registrado | No se puede demostrar la entrega real | Probar en el AVD `Pixel_9` o en un teléfono; la cuenta de servicio ya está configurada. |
+| Validación solo en emulador | Un teléfono físico puede variar | El flujo FCM ya se verificó en el AVD `Pixel_9`; repetir en teléfono antes de la defensa. |
 | Sin HTTPS público | No cumple despliegue de producción | Desplegar en Render con `render.yaml` o declararlo como pendiente. |
 | Reloj del dispositivo incorrecto | Semáforo FEFO erróneo | Documentado; producción debe validar en servidor. |
 | JSON como base | Poca concurrencia y sin backups | Aceptado para MVP; migrar a PostgreSQL en producción. |
