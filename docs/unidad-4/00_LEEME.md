@@ -16,6 +16,7 @@
 | `03_ARQUITECTURA_Y_CONTRATOS.md` | Clean Architecture, MVVM, Hilt, Room, Retrofit, JWT, contratos REST, FEFO, hardware y FCM. | Android y backend |
 | `04_GUIA_DE_IMPLEMENTACION_BACKEND.md` | Puesta en marcha de la API, variables, Firebase Admin, despliegue y verificación. | Backend y demostración |
 | `05_SEGUIMIENTO_Y_EVIDENCIAS.md` | Matriz de rúbrica, checklist de evidencias, estado real y guion de demostración. | Equipo y profesor |
+| `06_GUIA_EXPOSICION.md` | Guía personal detallada: funcionamiento completo, hardware, API, FCM, pruebas, credenciales, guion y preguntas de defensa. | Estudiante y exposición |
 
 ## Entregable PDF
 
