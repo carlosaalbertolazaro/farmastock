@@ -212,18 +212,26 @@ Invoke-RestMethod -Method Delete -Uri http://localhost:3000/devices/fcm-demo -He
 
 1. En Firebase Console → Configuración del proyecto → Cuentas de servicio → **Generar nueva clave privada**.
 2. Guarda el JSON fuera del repositorio, por ejemplo `C:\secrets\farmastock-service-account.json`.
-3. Define la variable antes de iniciar la API:
+3. Agrega la ruta a `mock-api/.env`; la API lo carga automáticamente al iniciar:
+
+```text
+FIREBASE_SERVICE_ACCOUNT_PATH=C:\secrets\farmastock-service-account.json
+```
+
+También puedes definirla solo para la sesión actual:
 
 ```powershell
 $env:FIREBASE_SERVICE_ACCOUNT_PATH = 'C:\secrets\farmastock-service-account.json'
 npm start
 ```
 
-También puedes usar:
+O usar el JSON en una sola variable:
 
 ```powershell
 $env:FIREBASE_SERVICE_ACCOUNT = Get-Content 'C:\secrets\farmastock-service-account.json' -Raw
 ```
+
+Para verificar las credenciales sin un dispositivo, envía una prueba a un token inválido: FCM debe responder `400 INVALID_ARGUMENT` con “registration token is not a valid FCM registration token”. Eso confirma que la cuenta de servicio autenticó correctamente; la entrega real requiere un token de dispositivo.
 
 ### 7.3 Eventos que disparan push
 

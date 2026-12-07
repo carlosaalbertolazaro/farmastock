@@ -5,7 +5,7 @@
 **Modalidad:** individual  
 **Propósito:** reunir los entregables de requerimientos, wireframes, arquitectura, backend y evidencias del MVP FarmaStock.
 
-> Estos documentos describen el **MVP implementado** en la rama `main` (merge de `feat/farmastock-mvp`). Cuando una capacidad depende de credenciales externas (Firebase, HTTPS) se indica como **configuración pendiente**, no como funcionalidad ya demostrada.
+> Estos documentos describen el **MVP implementado** en la rama `main` (merge de `feat/farmastock-mvp`). La cuenta de servicio de Firebase ya está configurada en el entorno de desarrollo; el despliegue HTTPS público sigue como **configuración pendiente**, no como funcionalidad demostrada.
 
 ## Archivos
 
@@ -48,13 +48,13 @@ La salida es `2026.AD.U3.RD.Proyecto Movil.253457.pdf`, en la raíz del reposito
 - Administración de personal sin usuarios semilla.
 - Contacto por formulario y canales directos.
 - Funcionamiento sin conexión con estados pendientes y reintento.
-- Registro y baja del token FCM cuando Firebase está configurado.
+- Registro y baja del token FCM con la cuenta de servicio configurada.
 
 ## Qué requiere configuración externa
 
 | Capacidad | Requisito | Estado |
 | --- | --- | --- |
-| Push real | `app/google-services.json` + cuenta de servicio en el servidor | El archivo del cliente ya está colocado localmente; falta la cuenta de servicio. |
+| Push real | `app/google-services.json` + cuenta de servicio en el servidor | Cliente y cuenta de servicio configurados en `mock-api/.env`; falta demostrar la entrega en un dispositivo. |
 | HTTPS público | Cuenta en Render/Railway o similar + dominio | Archivos `Dockerfile`, `.env.example` y `render.yaml` listos; falta desplegar. |
 | Evidencia durable | Almacenamiento de objetos (S3, GCS, etc.) | Fuera del alcance del MVP; las rutas son locales. |
 

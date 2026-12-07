@@ -3,7 +3,7 @@
 **Fecha de corte:** 6 de diciembre de 2026  
 **Rama:** `main` (merge de `feat/farmastock-mvp`)  
 **Modalidad:** individual  
-**Estado general:** MVP funcional; dos capacidades dependen de credenciales externas (push real y HTTPS público).
+**Estado general:** MVP funcional; la cuenta de servicio de Firebase está configurada. Queda pendiente la entrega en dispositivo y el despliegue HTTPS público.
 
 ---
 
@@ -17,13 +17,13 @@
 | API backend | 15% | **Completo en código** | JWT HS256, contraseñas con scrypt, códigos HTTP, CRUD de procesos, `users/me`, `devices`, OpenAPI, 9 pruebas. HTTPS público requiere despliegue. |
 | Arquitectura | 15% | **Completo** | Clean por feature, MVVM, `StateFlow`, `collectAsStateWithLifecycle`, Hilt, casos de uso, `Result`, `SessionStore`. |
 | Red y Room | 10% | **Completo** | Retrofit 3 + kotlinx.serialization + OkHttp interceptor, DTOs, Room, outbox PENDING/SYNCED, reintento idempotente. |
-| FCM | 10% | **Implementado; demostración real pendiente de cuenta de servicio** | Token al iniciar sesión, baja al cerrar, `DELETE /devices`, permiso contextual, canal `fefo_alerts`, deep links, push del backend en eventos. |
+| FCM | 10% | **Implementado; credenciales configuradas; entrega en dispositivo pendiente** | Token al iniciar sesión, baja al cerrar, `DELETE /devices`, permiso contextual, canal `fefo_alerts`, deep links, push del backend en eventos. |
 | Hardware | 10% | **Completo** | Cámara, GPS y micrófono detrás de interfaces, casos de uso, permisos en contexto y liberación de recursos. |
 | Calidad y equipo | 5% | **Completo** | 22 pruebas Android, 9 pruebas API, documentación y guion de demostración. |
 
 ### Lectura honesta
 
-- **FCM:** el código del cliente y del servidor está completo. Para demostrar una notificación real hacen falta `google-services.json` (ya colocado localmente) y una cuenta de servicio del mismo proyecto Firebase. Sin ella, la API omite el envío y lo informa; no se finge que llegó.
+- **FCM:** el código del cliente y del servidor está completo. `google-services.json` y la cuenta de servicio ya están configurados; la API obtuvo un token de Firebase y solo rechazó un token de prueba inválido. Falta registrar un dispositivo real y capturar la notificación.
 - **HTTPS:** la API corre en HTTP local para desarrollo. El despliegue HTTPS está preparado con `Dockerfile`, `.env.example` y `render.yaml`, pero requiere una cuenta de hosting.
 - **Evidencias multimedia:** las rutas de foto y audio son locales (`content://`, caché). La carga durable a un almacenamiento de objetos está fuera del MVP y declarada como Won't.
 
@@ -114,7 +114,7 @@ Ejecutar desde la raíz del repositorio.
 
 - “La foto se sube al servidor”: en el MVP se guarda una URI local.
 - “El OCR lee la caducidad”: la fecha la captura el operador.
-- “Las notificaciones ya llegan siempre”: depende de la cuenta de servicio.
+- “Las notificaciones ya llegan siempre”: depende de un dispositivo registrado; la cuenta de servicio ya está configurada.
 - “Está desplegado en HTTPS”: el despliegue está preparado, no ejecutado.
 
 ---
@@ -134,11 +134,12 @@ Ejecutar desde la raíz del repositorio.
 - [x] Room y modo offline.
 - [x] Cámara, GPS y micrófono.
 - [x] Código FCM de cliente y servidor.
-- [ ] Cuenta de servicio de Firebase configurada para push real.
+- [x] Cuenta de servicio de Firebase configurada para push real.
+- [ ] Entrega de una notificación real en dispositivo.
 - [ ] Despliegue HTTPS público.
-- [ ] Reporte PDF de Unidad 4 con el nombre solicitado.
+- [x] Reporte PDF de Unidad 4 con el nombre solicitado.
 
-> El reporte PDF se genera por separado con el nombre `2026.AD.U3.RD.Proyecto Movil.253457.pdf`, según la indicación vigente del curso.
+> El reporte PDF consolidado está en la raíz con el nombre `2026.AD.U3.RD.Proyecto Movil.253457.pdf`; se regenera con `python scripts/generate_unit4_pdf.py`.
 
 ---
 
@@ -146,7 +147,7 @@ Ejecutar desde la raíz del repositorio.
 
 | Riesgo | Impacto | Mitigación |
 | --- | --- | --- |
-| Sin cuenta de servicio | No se puede demostrar push real | Configurarla antes de la defensa o presentar el código y el flujo. |
+| Sin dispositivo registrado | No se puede demostrar la entrega real | Probar en el AVD `Pixel_9` o en un teléfono; la cuenta de servicio ya está configurada. |
 | Sin HTTPS público | No cumple despliegue de producción | Desplegar en Render con `render.yaml` o declararlo como pendiente. |
 | Reloj del dispositivo incorrecto | Semáforo FEFO erróneo | Documentado; producción debe validar en servidor. |
 | JSON como base | Poca concurrencia y sin backups | Aceptado para MVP; migrar a PostgreSQL en producción. |
@@ -157,4 +158,4 @@ Ejecutar desde la raíz del repositorio.
 
 ## 7. Conclusión
 
-El MVP cubre los tres procesos, los dos roles, las pantallas obligatorias, la arquitectura solicitada, Room, hardware y el ciclo de vida de las notificaciones. Las brechas restantes no son de código Android: son credenciales de Firebase y despliegue HTTPS. Declararlas con precisión es parte de la calidad de la entrega.
+El MVP cubre los tres procesos, los dos roles, las pantallas obligatorias, la arquitectura solicitada, Room, hardware y el ciclo de vida de las notificaciones. La brecha restante de infraestructura es el despliegue HTTPS público; el push ya cuenta con credenciales y requiere una prueba de entrega en dispositivo. Declararlas con precisión es parte de la calidad de la entrega.

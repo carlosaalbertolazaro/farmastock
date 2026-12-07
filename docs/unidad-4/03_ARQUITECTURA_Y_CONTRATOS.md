@@ -388,13 +388,14 @@ Logout
 2. Agregar app Android con package `com.example.appcrud`.
 3. Descargar `google-services.json` en `app/`.
 4. El plugin de Google Services se aplica automáticamente si el archivo existe.
-5. En el servidor, definir `FIREBASE_SERVICE_ACCOUNT_PATH` o `FIREBASE_SERVICE_ACCOUNT`.
-6. La cuenta de servicio **no** se incluye en el APK.
+5. En el servidor, definir `FIREBASE_SERVICE_ACCOUNT_PATH` o `FIREBASE_SERVICE_ACCOUNT` en `mock-api/.env`; la API carga ese archivo al iniciar.
+6. La cuenta de servicio **no** se incluye en el APK ni en el repositorio.
 
 ### 8.3 Límites actuales
 
 - Sin `google-services.json`, la app compila pero no recibe push; no se simula.
-- La Mock API solo envía push si la cuenta de servicio está configurada.
+- La Mock API envía push si la cuenta de servicio está configurada en `mock-api/.env`; sin ella omite el envío e informa.
+- La autenticación con Firebase ya fue verificada; falta la entrega en un dispositivo real.
 - No hay notificaciones programadas de caducidad; los eventos son de negocio.
 - No hay preferencias de usuario ni horas de silencio.
 
