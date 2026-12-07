@@ -1,7 +1,7 @@
-package com.example.appcrud.features.auth.data
+﻿package com.example.appcrud.features.auth.data
 
 import com.example.appcrud.core.network.apiCall
-import com.example.appcrud.core.storage.SessionStorage
+import com.example.appcrud.core.storage.SessionStore
 import com.example.appcrud.core.storage.StoredSession
 import com.example.appcrud.features.auth.domain.model.AuthSession
 import com.example.appcrud.features.auth.domain.model.UserRole
@@ -12,7 +12,7 @@ import javax.inject.Inject
 
 class AuthRepositoryImpl @Inject constructor(
     private val api: AuthApi,
-    private val sessionStorage: SessionStorage,
+    private val sessionStorage: SessionStore,
 ) : AuthRepository {
     override suspend fun login(email: String, password: String): Result<AuthSession> =
         authenticate {
@@ -40,7 +40,7 @@ class AuthRepositoryImpl @Inject constructor(
         request: suspend () -> AuthResponseDto,
     ): Result<AuthSession> = apiCall(request).mapCatching { response ->
         val token = response.accessToken?.takeIf { it.isNotBlank() }
-            ?: throw IllegalStateException("El servidor no devolvió un token de acceso.")
+            ?: throw IllegalStateException("El servidor no devolviÃ³ un token de acceso.")
         val session = AuthSession(
             token = token,
             email = response.user?.email.orEmpty(),
@@ -60,3 +60,4 @@ class AuthRepositoryImpl @Inject constructor(
         role = UserRole.fromApi(role),
     )
 }
+

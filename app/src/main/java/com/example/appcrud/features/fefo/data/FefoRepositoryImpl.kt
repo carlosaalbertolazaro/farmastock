@@ -58,7 +58,9 @@ class FefoRepositoryImpl @Inject constructor(
     override suspend fun confirmPreventiveWithdrawal(batchId: String): Result<Unit> = try {
         batchDao.markWithdrawn(batchId)
         apiCall { api.withdrawBatch(batchId) }.onSuccess {
-            batchDao.deleteById(batchId)
+            // El lote sigue en Room como historial; deja de mostrarse porque
+            // observeActiveBatches filtra isWithdrawn = 0.
+            batchDao.markSynced(batchId)
         }
         Result.success(Unit)
     } catch (error: Exception) {
@@ -76,7 +78,7 @@ class FefoRepositoryImpl @Inject constructor(
             }
             result.onSuccess {
                 if (entity.isWithdrawn) {
-                    batchDao.deleteById(entity.id)
+                    batchDao.markSynced(entity.id)
                 } else {
                     batchDao.upsert(entity.copy(syncStatus = "SYNCED"))
                 }

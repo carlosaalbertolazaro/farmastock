@@ -1,12 +1,12 @@
-package com.example.appcrud.core.network
+﻿package com.example.appcrud.core.network
 
-import com.example.appcrud.core.storage.SessionStorage
+import com.example.appcrud.core.storage.SessionStore
 import okhttp3.Interceptor
 import okhttp3.Response
 import javax.inject.Inject
 
 class AuthInterceptor @Inject constructor(
-    private val sessionStorage: SessionStorage,
+    private val sessionStorage: SessionStore,
 ) : Interceptor {
     override fun intercept(chain: Interceptor.Chain): Response {
         val token = sessionStorage.getToken()
@@ -22,3 +22,4 @@ class AuthInterceptor @Inject constructor(
         }
     }
 }
+

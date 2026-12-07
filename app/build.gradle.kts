@@ -6,6 +6,13 @@ plugins {
     alias(libs.plugins.hilt)
 }
 
+// El plugin solo se aplica cuando el equipo agrega el archivo real de Firebase.
+// Así el repositorio compila sin credenciales y las notificaciones se habilitan
+// al colocar app/google-services.json.
+if (file("google-services.json").exists()) {
+    apply(plugin = "com.google.gms.google-services")
+}
+
 val apiBaseUrl = providers.gradleProperty("API_BASE_URL")
     .orElse("http://10.0.2.2:3000/")
     .get()

@@ -9,6 +9,7 @@ import com.example.appcrud.features.fefo.domain.model.FefoStatus
 import com.example.appcrud.features.fefo.domain.usecase.ConfirmPreventiveWithdrawalUseCase
 import com.example.appcrud.features.fefo.domain.usecase.ObserveBatchesUseCase
 import com.example.appcrud.features.fefo.domain.usecase.RefreshInventoryUseCase
+import com.example.appcrud.features.notifications.domain.usecase.UnregisterDeviceTokenUseCase
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
@@ -44,6 +45,7 @@ class FefoDashboardViewModel @Inject constructor(
     private val refreshInventory: RefreshInventoryUseCase,
     private val confirmWithdrawal: ConfirmPreventiveWithdrawalUseCase,
     private val logoutUseCase: LogoutUseCase,
+    private val unregisterDeviceToken: UnregisterDeviceTokenUseCase,
     getStoredSession: GetStoredSessionUseCase,
 ) : ViewModel() {
     private val _uiState = MutableStateFlow(FefoDashboardUiState())
@@ -114,5 +116,11 @@ class FefoDashboardViewModel @Inject constructor(
         }
     }
 
-    fun logout() = logoutUseCase()
+    fun logout(onLoggedOut: () -> Unit) {
+        viewModelScope.launch {
+            unregisterDeviceToken()
+            logoutUseCase()
+            onLoggedOut()
+        }
+    }
 }

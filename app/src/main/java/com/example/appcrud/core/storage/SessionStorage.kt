@@ -1,4 +1,4 @@
-package com.example.appcrud.core.storage
+﻿package com.example.appcrud.core.storage
 
 import android.content.Context
 import android.content.SharedPreferences
@@ -18,13 +18,13 @@ data class StoredSession(
 @Singleton
 class SessionStorage @Inject constructor(
     @ApplicationContext context: Context,
-) {
+) : SessionStore {
     private val preferences: SharedPreferences =
         context.getSharedPreferences(PREF_NAME, Context.MODE_PRIVATE)
     private val _sessions = MutableStateFlow(readSession())
-    val sessions: StateFlow<StoredSession?> = _sessions.asStateFlow()
+    override val sessions: StateFlow<StoredSession?> = _sessions.asStateFlow()
 
-    fun saveSession(token: String, email: String, role: String) {
+    override fun saveSession(token: String, email: String, role: String) {
         preferences.edit()
             .putString(KEY_TOKEN, token)
             .putString(KEY_EMAIL, email)
@@ -33,12 +33,28 @@ class SessionStorage @Inject constructor(
         _sessions.value = StoredSession(token, email, role)
     }
 
-    fun getToken(): String? = preferences.getString(KEY_TOKEN, null)
+    override fun getToken(): String? = preferences.getString(KEY_TOKEN, null)
 
-    fun currentSession(): StoredSession? = _sessions.value
+    override fun currentSession(): StoredSession? = _sessions.value
 
-    fun clearSession() {
-        preferences.edit().clear().apply()
+    override fun saveDeviceToken(token: String) {
+        preferences.edit().putString(KEY_DEVICE_TOKEN, token).apply()
+    }
+
+    override fun getDeviceToken(): String? =
+        preferences.getString(KEY_DEVICE_TOKEN, null)?.takeIf { it.isNotBlank() }
+
+    override fun clearDeviceToken() {
+        preferences.edit().remove(KEY_DEVICE_TOKEN).apply()
+    }
+
+    override fun clearSession() {
+        // El token FCM se conserva hasta que el logout lo desasocia en el servidor.
+        preferences.edit()
+            .remove(KEY_TOKEN)
+            .remove(KEY_EMAIL)
+            .remove(KEY_ROLE)
+            .apply()
         _sessions.value = null
     }
 
@@ -57,6 +73,8 @@ class SessionStorage @Inject constructor(
         const val KEY_TOKEN = "access_token"
         const val KEY_EMAIL = "user_email"
         const val KEY_ROLE = "user_role"
+        const val KEY_DEVICE_TOKEN = "fcm_device_token"
         const val DEFAULT_ROLE = "operador"
     }
 }
+

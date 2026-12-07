@@ -50,10 +50,14 @@ class FarmaStockMessagingService : FirebaseMessagingService() {
             ?: message.data["body"]
             ?: "Revisa la prioridad de salida de tus lotes."
         val batchId = message.data["batchId"]
-        val deepLink = if (!batchId.isNullOrBlank()) {
-            "farmastock://shrinkage/$batchId"
-        } else {
-            "farmastock://dashboard"
+        val route = message.data["route"]
+        val deepLink = when {
+            route == "shrinkage-review" -> "farmastock://mermas/revision"
+            route == "contact" -> "farmastock://contacto"
+            route == "staff" -> "farmastock://admin/staff"
+            route == "shrinkage" && !batchId.isNullOrBlank() -> "farmastock://shrinkage/$batchId"
+            !batchId.isNullOrBlank() -> "farmastock://shrinkage/$batchId"
+            else -> "farmastock://dashboard"
         }
         val intent = Intent(Intent.ACTION_VIEW, Uri.parse(deepLink), this, MainActivity::class.java)
         val pendingIntent = PendingIntent.getActivity(

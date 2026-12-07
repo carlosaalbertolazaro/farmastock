@@ -129,8 +129,7 @@ fun FefoDashboardScreen(
             }
         },
         onLogout = {
-            viewModel.logout()
-            onLogout()
+            viewModel.logout(onLogout)
         },
     )
 }

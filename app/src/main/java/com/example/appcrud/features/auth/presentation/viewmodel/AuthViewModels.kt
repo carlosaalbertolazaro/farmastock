@@ -7,6 +7,8 @@ import com.example.appcrud.features.auth.domain.usecase.GetStoredSessionUseCase
 import com.example.appcrud.features.auth.domain.usecase.LoginUseCase
 import com.example.appcrud.features.auth.domain.usecase.ObserveSessionUseCase
 import com.example.appcrud.features.auth.domain.usecase.RegisterUseCase
+import com.example.appcrud.features.notifications.domain.usecase.RegisterDeviceTokenUseCase
+import com.example.appcrud.features.notifications.domain.usecase.UnregisterDeviceTokenUseCase
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
@@ -105,13 +107,23 @@ data class SessionUiState(val session: AuthSession?)
 class SessionViewModel @Inject constructor(
     getStoredSession: GetStoredSessionUseCase,
     observeSession: ObserveSessionUseCase,
+    private val registerDeviceToken: RegisterDeviceTokenUseCase,
+    private val unregisterDeviceToken: UnregisterDeviceTokenUseCase,
 ) : ViewModel() {
     private val _uiState = MutableStateFlow(SessionUiState(getStoredSession()))
     val uiState: StateFlow<SessionUiState> = _uiState.asStateFlow()
 
     init {
         viewModelScope.launch {
-            observeSession().collect { session -> _uiState.update { it.copy(session = session) } }
+            observeSession().collect { session ->
+                _uiState.update { it.copy(session = session) }
+                if (session != null) {
+                    // El token FCM se asocia al usuario al iniciar o restaurar sesión.
+                    registerDeviceToken()
+                } else {
+                    unregisterDeviceToken()
+                }
+            }
         }
     }
 }

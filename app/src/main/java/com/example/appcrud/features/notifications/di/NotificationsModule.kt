@@ -1,8 +1,10 @@
 package com.example.appcrud.features.notifications.di
 
 import com.example.appcrud.features.notifications.data.DeviceRepositoryImpl
+import com.example.appcrud.features.notifications.data.FirebaseDeviceTokenProvider
 import com.example.appcrud.features.notifications.data.NotificationApi
 import com.example.appcrud.features.notifications.domain.repository.DeviceRepository
+import com.example.appcrud.features.notifications.domain.repository.DeviceTokenProvider
 import dagger.Binds
 import dagger.Module
 import dagger.Provides
@@ -17,6 +19,12 @@ abstract class NotificationsModule {
     @Binds
     @Singleton
     abstract fun bindDeviceRepository(impl: DeviceRepositoryImpl): DeviceRepository
+
+    @Binds
+    @Singleton
+    abstract fun bindDeviceTokenProvider(
+        impl: FirebaseDeviceTokenProvider,
+    ): DeviceTokenProvider
 
     companion object {
         @Provides

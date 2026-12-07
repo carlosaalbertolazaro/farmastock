@@ -1,5 +1,6 @@
 package com.example.appcrud.ui.navigation
 
+import android.content.Intent
 import android.net.Uri
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -11,10 +12,12 @@ import androidx.navigation.NavHostController
 import androidx.navigation.NavType
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
+import androidx.navigation.compose.currentBackStackEntryAsState
 import androidx.navigation.compose.rememberNavController
 import androidx.navigation.navArgument
 import androidx.navigation.navDeepLink
 import com.example.appcrud.features.auth.domain.model.UserRole
+import kotlinx.coroutines.flow.StateFlow
 import com.example.appcrud.features.auth.presentation.screens.LoginScreen
 import com.example.appcrud.features.auth.presentation.screens.RegisterScreen
 import com.example.appcrud.features.auth.presentation.viewmodel.SessionViewModel
@@ -36,22 +39,49 @@ private const val CONTACT_ROUTE = "contacto"
 private const val STAFF_ROUTE = "admin/staff"
 
 @Composable
-fun AppNavigation(sessionViewModel: SessionViewModel = hiltViewModel()) {
+fun AppNavigation(
+    deepLink: StateFlow<String?>,
+    onDeepLinkHandled: () -> Unit,
+    sessionViewModel: SessionViewModel = hiltViewModel(),
+) {
     val sessionState by sessionViewModel.uiState.collectAsStateWithLifecycle()
     val navController = rememberNavController()
     val startDestination = remember {
         sessionState.session?.role?.dashboardRoute() ?: LOGIN_ROUTE
     }
+    val currentBackStackEntry by navController.currentBackStackEntryAsState()
+    val currentRoute = currentBackStackEntry?.destination?.route.orEmpty()
+    val pendingDeepLink by deepLink.collectAsStateWithLifecycle()
 
-    LaunchedEffect(sessionState.session) {
-        val currentRoute = navController.currentDestination?.route.orEmpty()
+    // La notificación puede abrir un destino concreto. El dashboard se resuelve
+    // por rol para que un gerente no termine en la pantalla del operador.
+    LaunchedEffect(pendingDeepLink) {
+        val uri = pendingDeepLink ?: return@LaunchedEffect
+        if (uri == "farmastock://dashboard") {
+            navController.replaceAll(
+                sessionState.session?.role?.dashboardRoute() ?: LOGIN_ROUTE,
+            )
+        } else {
+            navController.handleDeepLink(Intent(Intent.ACTION_VIEW, Uri.parse(uri)))
+        }
+        onDeepLinkHandled()
+    }
+
+    LaunchedEffect(currentRoute, sessionState.session) {
         val isProtectedRoute = currentRoute.startsWith("admin/") ||
             currentRoute.startsWith("operador/") ||
             currentRoute.startsWith("lotes/") ||
             currentRoute.startsWith("mermas/") ||
             currentRoute == CONTACT_ROUTE
+        val isAdminOnlyRoute = currentRoute == REVIEW_SHRINKAGE_ROUTE ||
+            currentRoute == STAFF_ROUTE
         if (sessionState.session == null && isProtectedRoute) {
             navController.replaceAll(LOGIN_ROUTE)
+        } else if (isAdminOnlyRoute && sessionState.session?.role != UserRole.ADMIN) {
+            // La API también rechaza estas acciones; la navegación no es la seguridad.
+            navController.replaceAll(
+                sessionState.session?.role?.dashboardRoute() ?: LOGIN_ROUTE,
+            )
         }
     }
 
@@ -101,19 +131,28 @@ fun AppNavigation(sessionViewModel: SessionViewModel = hiltViewModel()) {
                 onNavigateBack = { navController.popBackStack() },
             )
         }
-        composable(REVIEW_SHRINKAGE_ROUTE) {
+        composable(
+            route = REVIEW_SHRINKAGE_ROUTE,
+            deepLinks = listOf(navDeepLink { uriPattern = "farmastock://mermas/revision" }),
+        ) {
             ShrinkageReviewScreen(
                 viewModel = hiltViewModel(),
                 onNavigateBack = { navController.popBackStack() },
             )
         }
-        composable(STAFF_ROUTE) {
+        composable(
+            route = STAFF_ROUTE,
+            deepLinks = listOf(navDeepLink { uriPattern = "farmastock://admin/staff" }),
+        ) {
             StaffManagementScreen(
                 viewModel = hiltViewModel(),
                 onNavigateBack = { navController.popBackStack() },
             )
         }
-        composable(CONTACT_ROUTE) {
+        composable(
+            route = CONTACT_ROUTE,
+            deepLinks = listOf(navDeepLink { uriPattern = "farmastock://contacto" }),
+        ) {
             ContactScreen(
                 viewModel = hiltViewModel(),
                 onNavigateBack = { navController.popBackStack() },

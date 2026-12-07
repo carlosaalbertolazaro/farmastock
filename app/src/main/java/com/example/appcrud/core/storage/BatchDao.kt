@@ -23,6 +23,6 @@ interface BatchDao {
     @Query("UPDATE batches SET isWithdrawn = 1, syncStatus = 'PENDING', updatedAt = :updatedAt WHERE id = :batchId")
     suspend fun markWithdrawn(batchId: String, updatedAt: Long = System.currentTimeMillis())
 
-    @Query("DELETE FROM batches WHERE id = :batchId")
-    suspend fun deleteById(batchId: String)
+    @Query("UPDATE batches SET syncStatus = 'SYNCED', updatedAt = :updatedAt WHERE id = :batchId")
+    suspend fun markSynced(batchId: String, updatedAt: Long = System.currentTimeMillis())
 }

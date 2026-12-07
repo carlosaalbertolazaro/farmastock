@@ -11,4 +11,8 @@ class DeviceRepositoryImpl @Inject constructor(
     override suspend fun registerToken(token: String): Result<Unit> = apiCall {
         api.registerToken(DeviceTokenRequestDto(token = token, deviceName = Build.MODEL))
     }
+
+    override suspend fun unregisterToken(token: String): Result<Unit> = apiCall {
+        api.unregisterToken(token)
+    }
 }
