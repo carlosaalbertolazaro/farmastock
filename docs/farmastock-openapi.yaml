@@ -173,7 +173,7 @@ paths:
   /lotes/{id}:
     patch:
       tags: [Batches]
-      summary: Marcar retiro preventivo
+      summary: Editar lote y/o marcar retiro preventivo
       parameters:
         - name: id
           in: path
@@ -185,9 +185,12 @@ paths:
           application/json:
             schema:
               type: object
-              required: [isWithdrawn]
               properties:
                 isWithdrawn: { type: boolean }
+                productName: { type: string, minLength: 1 }
+                batchCode: { type: string, minLength: 1 }
+                expirationDate: { type: string, format: date }
+                quantity: { type: integer, minimum: 1 }
       responses:
         '200':
           description: Lote actualizado

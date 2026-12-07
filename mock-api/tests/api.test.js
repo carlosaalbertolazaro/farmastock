@@ -109,6 +109,54 @@ test("recepcion y retiro de lotes son idempotentes", async () => {
   assert.equal(list.body.length, 4);
 });
 
+test("edición de lote valida campos y conserva evidencia", async () => {
+  const { accessToken } = await login("operador@farmastock.local", "Operador123*");
+  const batch = {
+    id: "batch-edit",
+    productName: "Amoxicilina 250 mg",
+    batchCode: "LOT-EDIT",
+    expirationDate: "2027-10-31",
+    quantity: 25,
+    branchName: "Sucursal Centro",
+    photoUri: "content://test/photo.jpg",
+    latitude: 16.6,
+    longitude: -93.1,
+    isWithdrawn: true,
+  };
+  assert.equal((await request("/lotes", { method: "POST", token: accessToken, body: batch })).status, 201);
+
+  const edited = await request("/lotes/batch-edit", {
+    method: "PATCH",
+    token: accessToken,
+    body: {
+      productName: "Amoxicilina 500 mg",
+      batchCode: "LOT-EDIT-2",
+      expirationDate: "2028-01-31",
+      quantity: 30,
+    },
+  });
+  assert.equal(edited.status, 200);
+  assert.equal(edited.body.productName, "Amoxicilina 500 mg");
+  assert.equal(edited.body.batchCode, "LOT-EDIT-2");
+  assert.equal(edited.body.expirationDate, "2028-01-31");
+  assert.equal(edited.body.quantity, 30);
+  assert.equal(edited.body.photoUri, batch.photoUri);
+  assert.equal(edited.body.latitude, batch.latitude);
+  assert.equal(edited.body.longitude, batch.longitude);
+  assert.equal(edited.body.branchName, batch.branchName);
+  assert.equal(edited.body.isWithdrawn, true);
+
+  assert.equal((await request("/lotes/batch-edit", {
+    method: "PATCH", token: accessToken, body: { quantity: 0 },
+  })).status, 400);
+  assert.equal((await request("/lotes/batch-edit", {
+    method: "PATCH", token: accessToken, body: { expirationDate: "2028-99-99" },
+  })).status, 400);
+  assert.equal((await request("/lotes/batch-edit", {
+    method: "PATCH", token: accessToken, body: { productName: " " },
+  })).status, 400);
+});
+
 test("solo admin aprueba mermas y operador conserva sus reportes", async () => {
   const operator = await login("operador@farmastock.local", "Operador123*");
   const ownReports = await request("/mermas", { token: operator.accessToken });

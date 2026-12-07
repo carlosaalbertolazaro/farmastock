@@ -239,15 +239,45 @@ export function createMockServer(store) {
       const batchMatch = path.match(/^\/lotes\/([^/]+)$/);
       if (method === "PATCH" && batchMatch) {
         const id = decodeURIComponent(batchMatch[1]);
-        const batch = store.data.lotes.find((candidate) => candidate.id === id);
-        if (!batch) return sendJson(response, 404, { error: "Lote no encontrado." });
+        const index = store.data.lotes.findIndex((candidate) => candidate.id === id);
+        if (index < 0) return sendJson(response, 404, { error: "Lote no encontrado." });
         const body = await readJson(request);
-        if (typeof body.isWithdrawn !== "boolean") {
-          return sendJson(response, 400, { error: "isWithdrawn debe ser booleano." });
+        const updated = { ...store.data.lotes[index] };
+
+        if (body.isWithdrawn !== undefined) {
+          if (typeof body.isWithdrawn !== "boolean") {
+            return sendJson(response, 400, { error: "isWithdrawn debe ser booleano." });
+          }
+          updated.isWithdrawn = body.isWithdrawn;
         }
-        batch.isWithdrawn = body.isWithdrawn;
+        if (body.productName !== undefined) {
+          requireText(body.productName, "productName es obligatorio.");
+          updated.productName = body.productName.trim();
+        }
+        if (body.batchCode !== undefined) {
+          requireText(body.batchCode, "batchCode es obligatorio.");
+          updated.batchCode = body.batchCode.trim();
+        }
+        if (body.expirationDate !== undefined) {
+          if (
+            typeof body.expirationDate !== "string" ||
+            !/^\d{4}-\d{2}-\d{2}$/.test(body.expirationDate) ||
+            Number.isNaN(Date.parse(`${body.expirationDate}T00:00:00Z`))
+          ) {
+            return sendJson(response, 400, { error: "expirationDate debe usar YYYY-MM-DD." });
+          }
+          updated.expirationDate = body.expirationDate;
+        }
+        if (body.quantity !== undefined) {
+          if (!Number.isInteger(body.quantity) || body.quantity <= 0) {
+            return sendJson(response, 400, { error: "quantity debe ser un entero positivo." });
+          }
+          updated.quantity = body.quantity;
+        }
+
+        store.data.lotes[index] = updated;
         store.save();
-        return sendJson(response, 200, batch);
+        return sendJson(response, 200, updated);
       }
 
       if (method === "GET" && path === "/mermas") {

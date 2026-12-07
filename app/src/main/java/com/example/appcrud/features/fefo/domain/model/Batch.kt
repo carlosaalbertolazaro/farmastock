@@ -27,6 +27,14 @@ data class BatchDraft(
     val longitude: Double?,
 )
 
+data class BatchEditDraft(
+    val id: String,
+    val productName: String,
+    val batchCode: String,
+    val expirationDate: String,
+    val quantity: Int,
+)
+
 enum class FefoStatus { GREEN, AMBER, RED }
 
 data class FefoBatch(

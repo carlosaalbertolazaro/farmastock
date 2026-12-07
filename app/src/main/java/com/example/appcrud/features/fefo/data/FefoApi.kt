@@ -21,6 +21,12 @@ interface FefoApi {
         @Path("id") batchId: String,
         @Body request: WithdrawBatchRequestDto = WithdrawBatchRequestDto(),
     ): BatchDto
+
+    @PATCH("lotes/{id}")
+    suspend fun updateBatch(
+        @Path("id") batchId: String,
+        @Body request: BatchUpdateRequestDto,
+    ): BatchDto
 }
 
 @Serializable
@@ -39,6 +45,14 @@ data class BatchDto(
 
 @Serializable
 data class WithdrawBatchRequestDto(val isWithdrawn: Boolean = true)
+
+@Serializable
+data class BatchUpdateRequestDto(
+    val productName: String,
+    val batchCode: String,
+    val expirationDate: String,
+    val quantity: Int,
+)
 
 fun BatchDto.toDomain(): Batch = Batch(
     id = id,

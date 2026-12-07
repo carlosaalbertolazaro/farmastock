@@ -94,7 +94,7 @@ Sin cuenta de servicio, los procesos siguen funcionando y el envío se omite.
 npm test
 ```
 
-Son 9 pruebas de integración: login, JWT, roles, lotes, mermas, contacto, dispositivos, alta de personal y expiración de token.
+Son 10 pruebas de integración: login, JWT, roles, recepción/retiro/edición de lotes, mermas, contacto, dispositivos, alta de personal y expiración de token.
 
 ## 8. Despliegue
 

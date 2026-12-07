@@ -14,12 +14,12 @@
 | Requerimientos | 10% | **Completo** | `01_INGENIERIA_DE_REQUERIMIENTOS.md`: negocio, roles, matriz, 3 procesos, 19 historias, MoSCoW, trazabilidad. |
 | Procesos del MVP | 15% | **Completo** | P-01 FEFO, P-02 merma, P-03 personal; pantallas y endpoints conectados. |
 | Autenticación, roles y contacto | 10% | **Completo** | JWT, roles en servidor, registro público como operador, `POST /users` admin-only, `POST /contacto`, pantallas Login/Registro/Contacto. |
-| API backend | 15% | **Completo en código** | JWT HS256, contraseñas con scrypt, códigos HTTP, CRUD de procesos, `users/me`, `devices`, OpenAPI, 9 pruebas. HTTPS público requiere despliegue. |
+| API backend | 15% | **Completo en código** | JWT HS256, contraseñas con scrypt, códigos HTTP, CRUD de procesos, `users/me`, `devices`, OpenAPI, 10 pruebas. HTTPS público requiere despliegue. |
 | Arquitectura | 15% | **Completo** | Clean por feature, MVVM, `StateFlow`, `collectAsStateWithLifecycle`, Hilt, casos de uso, `Result`, `SessionStore`. |
 | Red y Room | 10% | **Completo** | Retrofit 3 + kotlinx.serialization + OkHttp interceptor, DTOs, Room, outbox PENDING/SYNCED, reintento idempotente. |
 | FCM | 10% | **Implementado; credenciales configuradas; entrega en dispositivo pendiente** | Token al iniciar sesión, baja al cerrar, `DELETE /devices`, permiso contextual, canal `fefo_alerts`, deep links, push del backend en eventos. |
 | Hardware | 10% | **Completo** | Cámara, GPS y micrófono detrás de interfaces, casos de uso, permisos en contexto y liberación de recursos. |
-| Calidad y equipo | 5% | **Completo** | 22 pruebas Android, 9 pruebas API, documentación y guion de demostración. |
+| Calidad y equipo | 5% | **Completo** | 24 pruebas Android, 10 pruebas API, documentación y guion de demostración. |
 
 ### Lectura honesta
 
@@ -78,8 +78,8 @@ Ejecutar desde la raíz del repositorio.
 | Evidencia | Comando | Resultado esperado |
 | --- | --- | --- |
 | Compilación | `./gradlew assembleDebug` | `BUILD SUCCESSFUL` |
-| Pruebas Android | `./gradlew testDebugUnitTest` | 22 pruebas, 0 fallos |
-| Pruebas API | `cd mock-api; npm test` | 9 pruebas, 0 fallos |
+| Pruebas Android | `./gradlew testDebugUnitTest` | 24 pruebas, 0 fallos |
+| Pruebas API | `cd mock-api; npm test` | 10 pruebas, 0 fallos |
 | Contrato | Abrir `docs/farmastock-openapi.yaml` | Rutas y esquemas documentados |
 | APK | `app/build/outputs/apk/debug/app-debug.apk` | Archivo generado |
 

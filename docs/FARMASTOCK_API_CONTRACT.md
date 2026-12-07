@@ -19,6 +19,7 @@ El backend heredado actualmente solo ofrece `POST /register`, `POST /login` y el
 | Consultar lotes | `GET /lotes` | Conserva y muestra Room con banner offline. |
 | Recibir lote | `POST /lotes` | Guarda outbox local con el mismo `id` y reintenta. |
 | Retiro preventivo | `PATCH /lotes/{id}` con `{ "isWithdrawn": true }` | Marca el lote local y reintenta. |
+| Editar lote | `PATCH /lotes/{id}` con `productName`, `batchCode`, `expirationDate`, `quantity` | Actualiza campos editables si la API responde; conserva evidencia, GPS, sucursal y `isWithdrawn`. |
 | Consultar mermas | `GET /mermas` | Conserva reportes en Room. |
 | Reportar merma | `POST /mermas` | Guarda outbox local con el mismo `id`. |
 | Revisar merma | `PATCH /mermas/{id}` con `{ "reviewStatus": "APPROVED" | "REJECTED" }` | Conserva la decisión pendiente. |

@@ -5,10 +5,12 @@ import androidx.lifecycle.viewModelScope
 import com.example.appcrud.features.auth.domain.model.UserRole
 import com.example.appcrud.features.auth.domain.usecase.GetStoredSessionUseCase
 import com.example.appcrud.features.auth.domain.usecase.LogoutUseCase
+import com.example.appcrud.features.fefo.domain.model.BatchEditDraft
 import com.example.appcrud.features.fefo.domain.model.FefoStatus
 import com.example.appcrud.features.fefo.domain.usecase.ConfirmPreventiveWithdrawalUseCase
 import com.example.appcrud.features.fefo.domain.usecase.ObserveBatchesUseCase
 import com.example.appcrud.features.fefo.domain.usecase.RefreshInventoryUseCase
+import com.example.appcrud.features.fefo.domain.usecase.UpdateBatchUseCase
 import com.example.appcrud.features.notifications.domain.usecase.UnregisterDeviceTokenUseCase
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -23,9 +25,11 @@ data class BatchItemUi(
     val productName: String,
     val batchCode: String,
     val quantity: Int,
+    val expirationDate: String,
     val daysRemaining: Int,
     val status: FefoStatus,
     val branchName: String,
+    val photoUri: String?,
 )
 
 data class FefoDashboardUiState(
@@ -43,6 +47,7 @@ data class FefoDashboardUiState(
 class FefoDashboardViewModel @Inject constructor(
     private val observeBatches: ObserveBatchesUseCase,
     private val refreshInventory: RefreshInventoryUseCase,
+    private val updateBatchUseCase: UpdateBatchUseCase,
     private val confirmWithdrawal: ConfirmPreventiveWithdrawalUseCase,
     private val logoutUseCase: LogoutUseCase,
     private val unregisterDeviceToken: UnregisterDeviceTokenUseCase,
@@ -71,9 +76,11 @@ class FefoDashboardViewModel @Inject constructor(
                         productName = item.batch.productName,
                         batchCode = item.batch.batchCode,
                         quantity = item.batch.quantity,
+                        expirationDate = item.batch.expirationDate,
                         daysRemaining = item.daysRemaining,
                         status = item.status,
                         branchName = item.batch.branchName,
+                        photoUri = item.batch.photoUri,
                     )
                 }
                 _uiState.update { state ->
@@ -104,6 +111,15 @@ class FefoDashboardViewModel @Inject constructor(
                         null
                     },
                 )
+            }
+        }
+    }
+
+    fun updateBatch(draft: BatchEditDraft) {
+        viewModelScope.launch {
+            _uiState.update { it.copy(errorMessage = null) }
+            updateBatchUseCase(draft).onFailure { error ->
+                _uiState.update { it.copy(errorMessage = error.message) }
             }
         }
     }

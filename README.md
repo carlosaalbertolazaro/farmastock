@@ -6,7 +6,7 @@ Aplicación Android operativa para farmacias, clínicas y almacenes de insumos p
 
 - Login y registro con sesión persistente (`token + rol`).
 - Roles `admin` y `operador`, con destinos y acciones diferenciadas.
-- Dashboard FEFO con semáforo verde/ámbar/rojo, contadores de riesgo y retiro preventivo.
+- Dashboard FEFO con semáforo verde/ámbar/rojo, contadores de riesgo, retiro preventivo, foto si sigue disponible, detalles, edición y filtros (`Todos`, `Por vencer`, `Caducados`, `Vigentes`).
 - Recepción de lotes con fotografía mediante `FileProvider` y coordenadas `FusedLocationProviderClient`.
 - Reporte de mermas con `MediaRecorder`, fotografía y revisión administrativa.
 - Caché y outbox Room para conservar cambios cuando la API no está disponible.
@@ -94,7 +94,7 @@ Si Android Studio está instalado en `C:\Program Files`, puede utilizarse su rut
 
 Resultado verificado:
 
-- `testDebugUnitTest`: **22 pruebas, 0 fallos, 0 errores, 0 omitidas**.
+- `testDebugUnitTest`: **24 pruebas, 0 fallos, 0 errores, 0 omitidas**.
 - `assembleDebug`: **BUILD SUCCESSFUL**.
 - APK: `app/build/outputs/apk/debug/app-debug.apk`.
 

@@ -3,8 +3,10 @@ package com.example.appcrud.features.notifications
 import android.app.NotificationChannel
 import android.app.NotificationManager
 import android.app.PendingIntent
+import android.content.Context
 import android.content.Intent
 import android.net.Uri
+import android.os.Build
 import androidx.core.app.NotificationCompat
 import com.example.appcrud.MainActivity
 import com.example.appcrud.R
@@ -26,16 +28,7 @@ class FarmaStockMessagingService : FirebaseMessagingService() {
 
     override fun onCreate() {
         super.onCreate()
-        val manager = getSystemService(NotificationManager::class.java)
-        manager.createNotificationChannel(
-            NotificationChannel(
-                CHANNEL_ID,
-                "Alertas FEFO",
-                NotificationManager.IMPORTANCE_HIGH,
-            ).apply {
-                description = "Caducidades, retiros preventivos y revisión de mermas"
-            },
-        )
+        ensureNotificationChannel(this)
     }
 
     override fun onNewToken(token: String) {
@@ -84,7 +77,21 @@ class FarmaStockMessagingService : FirebaseMessagingService() {
         super.onDestroy()
     }
 
-    private companion object {
+    companion object {
         const val CHANNEL_ID = "fefo_alerts"
+
+        fun ensureNotificationChannel(context: Context) {
+            if (Build.VERSION.SDK_INT < Build.VERSION_CODES.O) return
+            val manager = context.getSystemService(NotificationManager::class.java)
+            manager.createNotificationChannel(
+                NotificationChannel(
+                    CHANNEL_ID,
+                    "Alertas FEFO",
+                    NotificationManager.IMPORTANCE_HIGH,
+                ).apply {
+                    description = "Caducidades, retiros preventivos y revisión de mermas"
+                },
+            )
+        }
     }
 }

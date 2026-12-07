@@ -14,6 +14,7 @@ import com.example.appcrud.features.fefo.domain.repository.FefoRepository
 import com.example.appcrud.features.fefo.domain.usecase.ConfirmPreventiveWithdrawalUseCase
 import com.example.appcrud.features.fefo.domain.usecase.ObserveBatchesUseCase
 import com.example.appcrud.features.fefo.domain.usecase.RefreshInventoryUseCase
+import com.example.appcrud.features.fefo.domain.usecase.UpdateBatchUseCase
 import com.example.appcrud.features.fefo.presentation.viewmodel.FefoDashboardViewModel
 import com.example.appcrud.features.notifications.domain.repository.DeviceRepository
 import com.example.appcrud.features.notifications.domain.usecase.UnregisterDeviceTokenUseCase
@@ -92,6 +93,7 @@ class FefoDashboardViewModelTest {
         return FefoDashboardViewModel(
             observeBatches = ObserveBatchesUseCase(repository),
             refreshInventory = RefreshInventoryUseCase(repository),
+            updateBatchUseCase = UpdateBatchUseCase(repository),
             confirmWithdrawal = ConfirmPreventiveWithdrawalUseCase(repository),
             logoutUseCase = LogoutUseCase(authRepository),
             unregisterDeviceToken = UnregisterDeviceTokenUseCase(
@@ -126,6 +128,19 @@ class FefoDashboardViewModelTest {
         }
 
         override suspend fun receiveBatch(batch: Batch): Result<Batch> = Result.success(batch)
+
+        override suspend fun updateBatch(
+            draft: com.example.appcrud.features.fefo.domain.model.BatchEditDraft,
+        ): Result<Batch> = Result.success(
+            Batch(
+                id = draft.id,
+                productName = draft.productName,
+                batchCode = draft.batchCode,
+                expirationDate = draft.expirationDate,
+                quantity = draft.quantity,
+                branchName = "Sucursal Centro",
+            ),
+        )
 
         override suspend fun confirmPreventiveWithdrawal(batchId: String): Result<Unit> =
             Result.success(Unit)

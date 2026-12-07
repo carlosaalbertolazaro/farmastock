@@ -81,7 +81,7 @@ Operador inicia sesión
   → Room guarda PENDING con UUID estable
   → POST /lotes
   → Si 2xx: SYNCED; si falla: queda PENDING y la UI conserva el dato
-  → Dashboard observa Room, calcula FEFO y pinta verde/ámbar/rojo
+  → Dashboard observa Room, calcula FEFO y pinta verde/ámbar/rojo; ambos roles ven foto si está disponible, Detalles, filtros Todos/Por vencer/Caducados/Vigentes, y Editar producto/código/caducidad/cantidad vía PATCH /lotes/{id} conservando evidencia, GPS, sucursal e isWithdrawn
   → Operador confirma retiro de un lote ámbar/rojo
   → Room marca isWithdrawn y PENDING
   → PATCH /lotes/{id} { isWithdrawn: true }

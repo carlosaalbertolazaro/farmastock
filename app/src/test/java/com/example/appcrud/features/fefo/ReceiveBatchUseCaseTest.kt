@@ -67,6 +67,10 @@ class ReceiveBatchUseCaseTest {
             return Result.success(batch)
         }
 
+        override suspend fun updateBatch(
+            draft: com.example.appcrud.features.fefo.domain.model.BatchEditDraft,
+        ): Result<Batch> = Result.success(savedBatch ?: error("No hay lote"))
+
         override suspend fun confirmPreventiveWithdrawal(batchId: String): Result<Unit> =
             Result.success(Unit)
     }

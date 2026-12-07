@@ -421,9 +421,9 @@ La carpeta `mock-api/` contiene una API REST funcional para desarrollo y para el
 
 | Comprobación | Comando | Resultado |
 |---|---|---|
-| Pruebas Android | `./gradlew testDebugUnitTest` | 22 pruebas, 0 fallos |
+| Pruebas Android | `./gradlew testDebugUnitTest` | 24 pruebas, 0 fallos |
 | Build debug | `./gradlew assembleDebug` | BUILD SUCCESSFUL |
-| Pruebas API | `cd mock-api; npm test` | 9 pruebas, 0 fallos |
+| Pruebas API | `cd mock-api; npm test` | 10 pruebas, 0 fallos |
 | OpenAPI | `docs/farmastock-openapi.yaml` | 11+ rutas documentadas |
 
 ---

@@ -4,6 +4,7 @@ import com.example.appcrud.core.network.apiCall
 import com.example.appcrud.core.storage.BatchDao
 import com.example.appcrud.core.storage.BatchEntity
 import com.example.appcrud.features.fefo.domain.model.Batch
+import com.example.appcrud.features.fefo.domain.model.BatchEditDraft
 import com.example.appcrud.features.fefo.domain.repository.FefoRepository
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.map
@@ -53,6 +54,29 @@ class FefoRepositoryImpl @Inject constructor(
             },
             onFailure = { Result.success(localBatch) },
         )
+    }
+
+    override suspend fun updateBatch(draft: BatchEditDraft): Result<Batch> = try {
+        apiCall {
+            api.updateBatch(
+                batchId = draft.id,
+                request = BatchUpdateRequestDto(
+                    productName = draft.productName,
+                    batchCode = draft.batchCode,
+                    expirationDate = draft.expirationDate,
+                    quantity = draft.quantity,
+                ),
+            )
+        }.fold(
+            onSuccess = { response ->
+                val updated = response.toDomain()
+                batchDao.upsert(updated.toEntity("SYNCED"))
+                Result.success(updated)
+            },
+            onFailure = { error -> Result.failure(error) },
+        )
+    } catch (error: Exception) {
+        Result.failure(error)
     }
 
     override suspend fun confirmPreventiveWithdrawal(batchId: String): Result<Unit> = try {
