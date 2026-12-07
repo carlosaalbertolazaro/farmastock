@@ -1,0 +1,14 @@
+services:
+  - type: web
+    name: farmastock-api
+    runtime: node
+    plan: free
+    rootDir: mock-api
+    buildCommand: npm install --omit=dev
+    startCommand: npm start
+    healthCheckPath: /health
+    envVars:
+      - key: JWT_SECRET
+        generateValue: true
+      - key: DATA_FILE
+        value: /tmp/farmastock-db.json
