@@ -1,6 +1,9 @@
 ﻿import { fileURLToPath } from "node:url";
 import { createMockServer } from "./src/app.js";
+import { loadEnv } from "./src/env.js";
 import { JsonStore } from "./src/store.js";
+
+loadEnv();
 
 const databasePath = process.env.DATA_FILE || fileURLToPath(new URL("./data/db.json", import.meta.url));
 const store = new JsonStore(databasePath);

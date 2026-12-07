@@ -76,7 +76,7 @@ El contrato completo está en `docs/farmastock-openapi.yaml`.
 | `FIREBASE_SERVICE_ACCOUNT_PATH` | Ruta a la cuenta de servicio. |
 | `FIREBASE_SERVICE_ACCOUNT` | Cuenta de servicio en una variable. |
 
-Copia `.env.example` como referencia. Nunca subas secretos ni `data/db.json`.
+Copia `.env.example` como `mock-api/.env`: la API lo carga automáticamente al iniciar. Para push real, `FIREBASE_SERVICE_ACCOUNT_PATH` debe apuntar a un JSON fuera del repositorio. Nunca subas `.env`, secretos ni `data/db.json`.
 
 ## 6. Notificaciones
 

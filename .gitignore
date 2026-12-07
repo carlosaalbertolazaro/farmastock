@@ -19,6 +19,8 @@ local.properties
 *.jks
 *.keystore
 /mock-api/node_modules/
+/mock-api/.env
+.env
 /app/google-services.json
 /google-services.json
 /mock-api/data/db.json
