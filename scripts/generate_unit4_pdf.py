@@ -476,7 +476,7 @@ FarmaStock es una aplicación Android nativa con backend REST propio que:
 | Pantallas Must | Login, Registro, Contacto, Dashboard FEFO, Recepción de lote, Reporte de merma, Revisión de merma y Administración de personal. |
 | Arquitectura | Clean Architecture por feature, MVVM, Compose Material 3, Navigation Compose, Hilt, Room y Retrofit 3 con kotlinx.serialization. |
 | Seguridad | HTTPS, JWT HS256, contraseñas con scrypt y salt, autorización por rol en el servidor. |
-| FCM | Registro del token al iniciar sesión, baja al cerrar sesión, canal `fefo_alerts` y deep links por rol. |
+| FCM | Registro token + baja, canal `fefo_alerts`, historial Room `app_notifications`, leído/no leído, data-only, deep links, eventos de lote/merma. |
 | Hardware | Cámara, GPS y micrófono detrás de interfaces de dominio, con permisos en runtime y liberación de recursos. |
 
 ## Verificación
@@ -484,16 +484,17 @@ FarmaStock es una aplicación Android nativa con backend REST propio que:
 | Comprobación | Resultado |
 | --- | --- |
 | Compilación debug | `assembleDebug` exitosa; APK generado. |
-| Pruebas unitarias Android | 22 de 22. |
-| Pruebas de integración de la API | 9 de 9. |
-| Android Lint | 0 errores; 46 advertencias. |
-| Dispositivo físico o emulador | No disponible en el entorno de construcción. |
+| Pruebas unitarias Android | 24 de 24. |
+| Pruebas de integración de la API | 11 de 11. |
+| Android Lint + build | Correcto. |
+| API + FCM | Render Live; eventos verificados hasta Firebase con token inválido; falta token FCM real. |
+| Dispositivo físico o emulador | `adb` no disponible en el entorno de construcción. |
 
 ## Configuración externa pendiente
 
-- **Push real:** falta la cuenta de servicio de Firebase en el servidor. El archivo `google-services.json` del cliente ya está colocado, pero por sí solo no habilita el envío desde el backend.
-- **HTTPS público:** el despliegue requiere una cuenta de hosting y un dominio; los archivos `Dockerfile`, `.env.example` y `render.yaml` ya están preparados.
-- **Evidencia durable:** las rutas de foto y audio son locales; la carga a almacenamiento de objetos queda fuera del alcance del MVP.
+- **Recepción FCM real:** falta probar token FCM real registrado por Android; `google-services.json`, cuenta de servicio, `FIREBASE_SERVICE_ACCOUNT_PATH`, `POST_NOTIFICATIONS` son necesarios. Push no bloquea proceso.
+- **HTTPS público:** API HTTPS Render Free activa; `render.free` no persistente. Custom/dominio permanente + `render.yaml` + disco/object storage + backups + secretos producción pendientes.
+- **Evidencia durable:** foto de lote base64 compartida en `photoUri`, pero no object storage; audio + evidencia merma local. Carga durable object storage + URLs queda fuera del MVP.
 """
 
 ANEXO = """
@@ -502,8 +503,8 @@ ANEXO = """
 | Comando | Resultado |
 | --- | --- |
 | `./gradlew assembleDebug` | BUILD SUCCESSFUL; APK generado. |
-| `./gradlew testDebugUnitTest` | 22 pruebas, 0 fallos. |
-| `npm test` en `mock-api/` | 9 pruebas, 0 fallos. |
+| `./gradlew testDebugUnitTest` | 24 pruebas, 0 fallos. |
+| `npm test` en `mock-api/` | 11 pruebas, 0 fallos. |
 | `./gradlew lintDebug` | 0 errores, 46 advertencias. |
 
 ## Cobertura de pruebas Android
@@ -535,7 +536,7 @@ ANEXO = """
 
 ## Limitaciones del entorno
 
-No se ejecutaron pruebas instrumentadas ni una demostración en dispositivo porque `adb devices` no reportó equipos conectados. El APK compila y las pruebas JVM pasan; la verificación visual y la recepción real de notificaciones quedan pendientes de un dispositivo y de la cuenta de servicio de Firebase.
+No se ejecutaron pruebas instrumentadas ni una demostración en dispositivo porque `adb` no está disponible. El APK compila y las pruebas JVM/API pasan. Se verificó en Render imagen `data:image`, `PATCH`, eventos FCM y logs; **falta recepción con token FCM real + dos dispositivos Android**. Render Free no garantiza persistencia.
 """
 
 CHAPTERS = [
@@ -545,6 +546,7 @@ CHAPTERS = [
     ("Arquitectura, seguridad y contratos", (DOCS / "03_ARQUITECTURA_Y_CONTRATOS.md").read_text(encoding="utf-8")),
     ("Guía de implementación del backend", (DOCS / "04_GUIA_DE_IMPLEMENTACION_BACKEND.md").read_text(encoding="utf-8")),
     ("Seguimiento, rúbrica y evidencias", (DOCS / "05_SEGUIMIENTO_Y_EVIDENCIAS.md").read_text(encoding="utf-8")),
+    ("Cambios implementados y funcionamiento", (DOCS / "06_CAMBIOS_Y_FUNCIONAMIENTO.md").read_text(encoding="utf-8")),
     ("Anexo A — Evidencias de verificación", ANEXO),
 ]
 

@@ -75,6 +75,7 @@ El cliente ya incluye `app/google-services.json` para el proyecto de desarrollo 
 
 - Reporte consolidado: [`2026.AD.U3.RD.Proyecto Movil.253457.pdf`](2026.AD.U3.RD.Proyecto Movil.253457.pdf), generado con `python scripts/generate_unit4_pdf.py`.
 - Paquete documental editable: [`docs/unidad-4/00_LEEME.md`](docs/unidad-4/00_LEEME.md).
+- Cambios recientes + funcionamiento: [`docs/unidad-4/06_CAMBIOS_Y_FUNCIONAMIENTO.md`](docs/unidad-4/06_CAMBIOS_Y_FUNCIONAMIENTO.md).
 
 ## Personal sin seeds
 

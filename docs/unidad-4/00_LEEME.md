@@ -1,11 +1,14 @@
 # FarmaStock — paquete documental Unidad 4
 
-**Versión:** 2.0  
-**Fecha:** 6 de diciembre de 2026  
-**Modalidad:** individual  
+**Versión:** 3.0
+
+**Fecha:** 8 de diciembre de 2026
+
+**Modalidad:** individual
+
 **Propósito:** reunir los entregables de requerimientos, wireframes, arquitectura, backend y evidencias del MVP FarmaStock.
 
-> Estos documentos describen el **MVP implementado** en la rama `main` (merge de `feat/farmastock-mvp`). La cuenta de servicio de Firebase ya está configurada en el entorno de desarrollo; el despliegue HTTPS público sigue como **configuración pendiente**, no como funcionalidad demostrada.
+> Estos documentos describen el **MVP implementado** en la rama `main`. La cuenta de servicio de Firebase está configurada en el entorno de desarrollo y en Render; API pública `https://farmastock-api-rqbc.onrender.com`. **Render Free no es persistencia producción.** HTTPS público custom/dominio permanente y despliegue producción siguen como **configuración pendiente**, no como funcionalidad demostrada.
 
 ## Archivos
 
@@ -16,6 +19,7 @@
 | `03_ARQUITECTURA_Y_CONTRATOS.md` | Clean Architecture, MVVM, Hilt, Room, Retrofit, JWT, contratos REST, FEFO, hardware y FCM. | Android y backend |
 | `04_GUIA_DE_IMPLEMENTACION_BACKEND.md` | Puesta en marcha de la API, variables, Firebase Admin, despliegue y verificación. | Backend y demostración |
 | `05_SEGUIMIENTO_Y_EVIDENCIAS.md` | Matriz de rúbrica, checklist de evidencias, estado real y guion de demostración. | Equipo y profesor |
+| `06_CAMBIOS_Y_FUNCIONAMIENTO.md` | Cambios recientes, implementación detallada, contratos, flujos, FCM, imágenes, verificación y límites. | Profesor, evaluación y equipo |
 
 ## Entregable PDF
 
@@ -39,21 +43,22 @@ La salida es `2026.AD.U3.RD.Proyecto Movil.253457.pdf`, en la raíz del reposito
 
 - Login y registro contra la API con JWT.
 - Roles `admin` y `operador` con autorización en servidor.
-- Dashboard FEFO con semáforo y acciones distintas por rol.
-- Recepción de lote con fecha, foto, GPS y persistencia Room.
+- Dashboard FEFO con semáforo y acciones distintas por rol, imagen compartida, **Detalles**, **Editar** solo operador y filtros `Todos`, `Por vencer`, `Caducados`, `Vigentes`.
+- Recepción de lote con fecha, foto, GPS y persistencia Room; foto recomprimida base64 `data:image`, entregada a otros dispositivos si backend persiste.
 - Retiro preventivo, reporte de merma y revisión por el gerente.
 - Administración de personal sin usuarios semilla.
 - Contacto por formulario y canales directos.
 - Funcionamiento sin conexión con estados pendientes y reintento.
 - Registro y baja del token FCM con la cuenta de servicio configurada.
+- Notificaciones recibidas persistentes, leído/no leído, reapertura, marcar leída, marcar todas, deep links; FCM data-only + canal `fefo_alerts`; push `POST /mermas`, `PATCH /mermas`, `POST /lotes`.
 
 ## Qué requiere configuración externa
 
 | Capacidad | Requisito | Estado |
 | --- | --- | --- |
-| Push real | `app/google-services.json` + cuenta de servicio en el servidor | Cliente y cuenta de servicio configurados en `mock-api/.env`; falta demostrar la entrega en un dispositivo. |
-| HTTPS público | Cuenta en Render/Railway o similar + dominio | Archivos `Dockerfile`, `.env.example` y `render.yaml` listos; falta desplegar. |
-| Evidencia durable | Almacenamiento de objetos (S3, GCS, etc.) | Fuera del alcance del MVP; las rutas son locales. |
+| Push real | `app/google-services.json` + cuenta de servicio en el servidor | Cliente + servidor + Render `FIREBASE_SERVICE_ACCOUNT_PATH`; eventos + Firebase verificados con token inválido; **falta recepción con token FCM real**. |
+| HTTPS público | HTTPS Render activo + dominio producción opcional | API `https://farmastock-api-rqbc.onrender.com`; `render.free` Free, sin persistencia; `Dockerfile`, `.env.example`, `render.yaml`; custom/dominio permanente pendiente. |
+| Evidencia durable | Almacenamiento de objetos (S3, GCS, etc.) | Foto de lote base64 compartida en `photoUri`; evidencia de merma local; object storage + URLs persistente fuera del MVP. |
 
 ## Convenciones
 
